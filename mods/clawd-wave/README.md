@@ -33,7 +33,7 @@ On and off are set with the command above, not in `/config`.
 **Good to know:** it shares the band above the prompt with other mods (session-monitor,
 system-monitor, rizz-progress) and draws above what they show. A panel another mod puts at the
 band's right edge (system-monitor's) stays beside Clawd, whichever of the two mods is listed first.
-On newer Claude Code builds (seen on 2.1.325) each mod's row in the band is drawn on a line of its own, so the panel sits above or below Clawd there, not beside it.
+On newer Claude Code builds (seen on 2.1.325) each mod's row in the band is drawn on a line of its own, so the panel sits above or below Clawd there, not beside it. In a short terminal the band can then run out of rows, and the mod loaded last is cut off with `↓ 2 more`. With system-monitor loaded before clawd-wave, as the install script does, it is Clawd that is cropped and the readings stay visible.
 It hides while a survey is showing or when the band has fewer than 4 rows, and drops the speech
 bubble when there is no width for it.
 Tests: `claude plugin test mods/clawd-wave` (18 tests).

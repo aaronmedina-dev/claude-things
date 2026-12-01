@@ -221,7 +221,7 @@ Uninstalling a mod leaves its data. Delete the folder to remove it.
 | A mod's command is not in the `/` menu | Start a new session. Check `claude plugin list`. For way 3, check the path in `CLAUDE_CODE_PLUGIN_DIRS` exists and is in your user `settings.json`, not a project's |
 | A pane opens inline instead of beside the chat | Set `CLAUDE_CODE_NO_FLICKER=1` in the `env` block of `settings.json` and start a new session |
 | The mod says the terminal is too narrow | Widen it to about 110 columns, or 144 for assumption-review |
-| The system-monitor panel is above or below Clawd, not beside it | Newer Claude Code builds (seen on 2.1.325) draw each mod's row in the band on its own line. On 2.1.304 the panel sits beside Clawd |
+| The system-monitor panel is above or below Clawd, not beside it | Newer Claude Code builds (seen on 2.1.325) draw each mod's row in the band on its own line. On 2.1.304 the panel sits beside Clawd. In a short terminal the band can run out of rows and cut off the mod loaded last (`↓ 2 more`): load system-monitor before clawd-wave, as the install script does, so the readings stay visible, or use a taller terminal |
 | Everything a mod draws shows twice | The mod is installed two ways. Remove it from `CLAUDE_CODE_PLUGIN_DIRS`, or uninstall the plugin |
 | `<mod>: its ... hook was skipped` in the transcript | Another plugin, often an organisation's policy plugin, answered that event first. The mod's README says what still works |
 | A mod's tools are missing (rizz-progress `progress`, runbook-progress `step`) | A managed policy blocks plugin tools. The bars and panes still follow todos, tasks and the runbook file |

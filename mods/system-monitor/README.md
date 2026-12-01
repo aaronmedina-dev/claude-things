@@ -51,7 +51,7 @@ open keep showing or hiding it until they restart.
   last 4 seconds is reused from `~/.claude/system-monitor/sample.json` (this machine only), so several sessions
   do not each run the commands.
 - A failed reading leaves the last one on screen until the next.
-- On newer Claude Code builds (seen on 2.1.325) each mod's row in the band is drawn on a line of its own, so the panel sits above or below Clawd there, not beside it.
+- On newer Claude Code builds (seen on 2.1.325) each mod's row in the band is drawn on a line of its own, so the panel sits above or below Clawd there, not beside it. In a short terminal the band can then run out of rows, and the mod loaded last is cut off with `↓ 2 more`. With system-monitor loaded before clawd-wave, as the install script does, it is Clawd that is cropped and the readings stay visible.
 - On 2.1.304 the panel is beside Clawd whichever of the two mods loads first. One arrangement still stacks it
   under Clawd: clawd-wave listed first, system-monitor last, and another mod that draws in the band
   (session-monitor, for example) between them.
