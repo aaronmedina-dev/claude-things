@@ -1,8 +1,8 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register, Timer } from 'claude-code'
+import type { EngineInterface, Register, RenderElement, Timer } from 'claude-code'
 
 import type { Scene } from '../types'
-import { SPRITE_WIDTH, beside, bubbleText, compose, greet, maxX, nextRoutine, pauseMs } from './lib'
+import { SPRITE_WIDTH, beside, bubbleText, compose, greet, maxX, nextRoutine, pauseMs, sides } from './lib'
 import type { Step, Tone } from './lib'
 import { CELL_PX, cellsSvg, spriteCells } from './pixels'
 import type { Cell } from './pixels'
@@ -131,12 +131,27 @@ export const register: Register = (on, options) => {
     const said = current.say === null ? null : bubbleText(current.say, room)
     // Other mods share this band (session-monitor's counts): keep what they drew beneath Clawd.
     const below = await next(e)
+    // Hooks nest in the order the mods are listed, so a mod that draws at the band's right edge may be
+    // beneath this hook as well as above it. Beneath, it hands over the band split in two: Clawd then
+    // stands over the left side alone and the right side keeps the band's top rows, as it does when
+    // that mod's hook wraps this one. Stacked over the whole split, Clawd would push it underneath.
+    const split = sides(below)
+    const under = split === null ? below : split.left
+    const withRight = (stack: RenderElement) =>
+      split === null ? (
+        stack
+      ) : (
+        <Box flexDirection="row" justifyContent="space-between">
+          {stack}
+          {split.right}
+        </Box>
+      )
 
     if (current.stage !== undefined) {
       const rows = compose(current.stage)
       const width = rows.reduce((most, row) => Math.max(most, row.reduce((sum, run) => sum + [...run.text].length, 0)), 0)
       const marks = beside({ say: null, mark: current.mark }, columns - width - 1)
-      return (
+      return withRight(
         <Box flexDirection="column">
           <Box flexDirection="row">
             {picture(
@@ -159,12 +174,12 @@ export const register: Register = (on, options) => {
               ))}
             </Box>
           </Box>
-          {below}
-        </Box>
+          {under}
+        </Box>,
       )
     }
 
-    return (
+    return withRight(
       <Box flexDirection="column">
         {/* The picture carries Clawd's walk in its own blank cells, as the terminal's margin does. */}
         <Box flexDirection="row" marginLeft={Svg ? 0 : left}>
@@ -193,8 +208,8 @@ export const register: Register = (on, options) => {
             </Box>
           )}
         </Box>
-        {below}
-      </Box>
+        {under}
+      </Box>,
     )
   })
 }

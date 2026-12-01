@@ -2,10 +2,10 @@ import { describe, expect, test } from 'claude-code/testing'
 
 import type { HistoryEntry } from '../types'
 import {
-  cleanSnippet,
   dayLabel,
   groupByDay,
   isSessionTranscript,
+  matchOffset,
   matchesQuery,
   openFolderArgv,
   promptText,
@@ -17,7 +17,7 @@ import {
   sessionsHoldingAll,
   shellQuote,
   shortPath,
-  snippetPattern,
+  snippetAround,
   summarizeTranscript,
   titleOf,
 } from './lib'
@@ -127,13 +127,61 @@ describe('searching inside transcripts', () => {
     expect(sessionsHoldingAll([]).size).toBe(0)
   })
 
-  test('words are lower-cased once each, and the snippet pattern matches them literally', () => {
+  test('words are lower-cased once each', () => {
     expect(queryWords('  PHP2Shell runbook php2shell ')).toEqual(['php2shell', 'runbook'])
-    expect(snippetPattern('a.b(c)', 5)).toBe('.{0,5}a\\.b\\(c\\).{0,5}')
   })
 
-  test('a snippet is the first match, its JSON escapes undone', () => {
-    expect(cleanSnippet('make a \\"dev\\" runbook\\nnow\nsecond')).toBe('…make a "dev" runbook now…')
+  test("the first hit's byte offset is read from grep -ob output", () => {
+    expect(matchOffset('13827501:Postage\n13827519:postage\n')).toBe(13827501)
+    expect(matchOffset('0:postage\n')).toBe(0)
+    expect(matchOffset('')).toBe(undefined)
+    expect(matchOffset('grep: no such file\n')).toBe(undefined)
+  })
+})
+
+describe('quoting a hit', () => {
+  // A stretch as it is cut from a transcript: it starts and ends partway through a line.
+  const PROMPT =
+    'sage":{"role":"user","content":"Sort the parcel list by weight, postage and delivery day"},"uuid":"5b1e0c9a-0000-4000-8000-00000000","ti'
+
+  test('a hit in a prompt quotes the prompt, not the JSON around it, with the word near the start', () => {
+    const snippet = snippetAround(PROMPT, 'postage')
+    expect(snippet).toBe('…parcel list by weight, postage and delivery day')
+    expect(snippet.indexOf('postage') <= 25).toBe(true)
+  })
+
+  test('a short string is quoted whole, and the case of the transcript is kept', () => {
+    expect(snippetAround('{"type":"last-prompt","lastPrompt":"Check Postage rates"}', 'postage')).toBe('Check Postage rates')
+  })
+
+  test('JSON escapes are undone, and an escape the cut went through is left off', () => {
+    expect(snippetAround('"text":"run \\"lint\\"\\nthen postage at the caf\\u00e9"}', 'postage')).toBe('run "lint" then postage at the café')
+    expect(snippetAround('"text":"postage for caf\\u00', 'postage')).toBe('postage for caf…')
+  })
+
+  test('a hit deep in a long string shows both ends going on', () => {
+    expect(snippetAround('eigh each parcel, then add postage for every zone it cro', 'postage')).toBe(
+      '…each parcel, then add postage for every zone it cro…',
+    )
+  })
+
+  test('a character the cut went through is dropped', () => {
+    expect(snippetAround('\uFFFD\uFFFD at the kiosk, postage paid\uFFFD', 'postage')).toBe('…at the kiosk, postage paid…')
+  })
+
+  test("only the hit's own line is quoted when the stretch runs over others", () => {
+    const stretch = 'at":"done"}\n{"type":"last-prompt","lastPrompt":"postage table"}\n{"type":"ai-title","aiTitle":"Postage"}'
+    expect(snippetAround(stretch, 'postage')).toBe('postage table')
+  })
+
+  test('a hit in a key or between strings is quoted raw, never as if it were text', () => {
+    expect(snippetAround('"uuid":"5b1e","postageCost":12,"note":"none"},"x', 'postage')).toBe('…"uuid":"5b1e","postageCost":12,"note":"none"},"x…')
+    expect(snippetAround('d":"5b1e","isMeta":true,"note":"none"}\n', 'true')).toBe('…d":"5b1e","isMeta":true,"note":"none"}')
+  })
+
+  test('a stretch without the word quotes nothing', () => {
+    expect(snippetAround('{"type":"user"}', 'postage')).toBe('')
+    expect(snippetAround('', 'postage')).toBe('')
   })
 })
 

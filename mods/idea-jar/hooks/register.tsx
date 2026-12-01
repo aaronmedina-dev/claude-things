@@ -236,8 +236,10 @@ export const register: Register = on => {
       </Box>
     )
 
+    // A pane too narrow for the four tabs wraps whole tabs to a second row: unwrapped, the row squeezes
+    // each tab until its label breaks. The gap is between columns only, so the two rows stay together.
     const tabs = (
-      <Box flexDirection="row" gap={2} marginTop={1}>
+      <Box flexDirection="row" columnGap={2} marginTop={1} flexWrap="wrap">
         {BINS.map(bin =>
           chip(`tab-${bin}`, BIN_ICON[bin], BIN_COLOR[bin], `${BIN_LABEL[bin]} ${counts[bin]}`, () => void showBin($, bin), {
             isActive: bin === current,

@@ -1,6 +1,6 @@
 # clawd-wave
 
-[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.0
+[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.1
 
 An animated Clawd lives above the prompt. It waves hello when a session starts (by name, once you set `name` in `/config`). Between tasks it
 walks, skips, flies, slides, hops, dances, sits, eats a cookie, teleports or uses portals: through a
@@ -31,9 +31,12 @@ bubble is a rounded box drawn by the app.
 On and off are set with the command above, not in `/config`.
 
 **Good to know:** it shares the band above the prompt with other mods (session-monitor,
-system-monitor, rizz-progress) and draws above what they show. It hides while a survey is showing
-or when the band has fewer than 4 rows, and drops the speech bubble when there is no width for it.
-Tests: `claude plugin test mods/clawd-wave` (15 tests).
+system-monitor, rizz-progress) and draws above what they show. A panel another mod puts at the
+band's right edge (system-monitor's) stays beside Clawd, whichever of the two mods is listed first.
+On newer Claude Code builds (seen on 2.1.325) each mod's row in the band is drawn on a line of its own, so the panel sits above or below Clawd there, not beside it.
+It hides while a survey is showing or when the band has fewer than 4 rows, and drops the speech
+bubble when there is no width for it.
+Tests: `claude plugin test mods/clawd-wave` (18 tests).
 
 ## Install
 

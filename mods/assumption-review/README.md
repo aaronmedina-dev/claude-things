@@ -1,6 +1,6 @@
 # assumption-review
 
-[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.0
+[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.1
 
 When Claude finishes a task, this mod asks a copy of the session (with the full context) to list up
 to 8 assumptions it made that you did not state, and that would have changed the work. If there are
@@ -19,6 +19,12 @@ Use it whenever silent guesses matter: scope, environment, file locations, defau
 **How to use it**
 
 - Wait for the pane after a task, or run `/assumptions` to open it.
+- After a task that changed files, Claude Code's own diff panel (headed `1 file changed`, toggled
+  with `/diff`) may be in the pane's place. While it is open the review waits out of sight behind
+  it, because a mod cannot move a pane in front of that panel. A toast tells you so instead:
+  `2 assumptions to review, but not on screen. If the "files changed" panel is in the way, run /diff.`
+  Run `/diff`, or click the panel's `✕`, and the review is there. `/assumptions` says the same when
+  the pane did not come to the front, and plain `2 assumptions to review.` when it did.
 - Press **All correct** (**a**) to confirm everything. Once anything is marked Wrong, the button
   becomes **Rest correct**, and it never changes an item marked Wrong. It shows while anything is
   still untagged.
@@ -48,7 +54,7 @@ Use it whenever silent guesses matter: scope, environment, file locations, defau
 - A newer task's review replaces one you have not submitted; a newer task with no assumptions
   clears it.
 - While a review is open, session-monitor lists the session as needing you.
-- Tests: `claude plugin test mods/assumption-review` (9 tests).
+- Tests: `claude plugin test mods/assumption-review` (11 tests).
 
 ## Install
 

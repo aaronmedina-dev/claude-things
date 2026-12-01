@@ -1,6 +1,6 @@
 # idea-jar
 
-[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.0
+[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.1
 
 A jar of ideas shared by every session. Drop an idea in mid-task without interrupting Claude, then
 review the list when you have time.
@@ -14,7 +14,8 @@ review the list when you have time.
 - `/idea <title>` or `/idea <title> | <details>` adds an idea straight away, even while Claude is
   working.
 - `/idea` with nothing after it opens the jar on the List tab.
-- The tabs are **List**, **Done**, **Archived** and **Trash**. Click a tab to switch.
+- The tabs are **List**, **Done**, **Archived** and **Trash**. Click a tab to switch. In a pane too
+  narrow for all four, whole tabs move to a second row.
 - On the List tab, type in **New idea** (`title`, or `title | details`) and press Enter.
 - Click an idea, or Tab to it and press Enter, to see its details and actions:
   - in List: **Done** (**d**), **Edit** (**e**), **Up** (**k**) and **Down** (**j**) where there is
@@ -29,7 +30,7 @@ review the list when you have time.
 config in git, track that file to share the jar across machines, and keep secrets and personal
 details out of ideas. Two
 sessions changing the jar at the same moment can lose one of the changes. Changes from other sessions
-show up within 3 seconds. Tests: `claude plugin test mods/idea-jar` (9 tests).
+show up within 3 seconds. Tests: `claude plugin test mods/idea-jar` (10 tests).
 
 ## Install
 

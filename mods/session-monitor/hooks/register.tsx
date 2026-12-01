@@ -206,7 +206,7 @@ const VSCODE_RAISE = [
 // VIEWER_BUDGET characters of text.
 const VIEWER_PREFIX = 'sv-'
 // Panes ask to dock as wide as the terminal; the engine gives what the layout spares, and a width the
-// person dragged the dock to wins. Until a drawing or a command has measured the terminal, this.
+// person dragged the dock to wins. Until /sessions has measured the terminal, this.
 const FALLBACK_COLUMNS = 400
 const VIEWER_INITIAL_BYTES = 524_288
 const VIEWER_BUDGET = 60_000
@@ -256,7 +256,8 @@ let workingCount = 0
 let isPaneShown = false
 let tickCount = 0
 
-// The terminal's width as last measured, by /sessions or a drawing of the band above the prompt.
+// The terminal's width as /sessions last measured it. No drawing measures it: a viewport's columns are
+// the conversation's, the 24 a full-width dock leaves it, and a viewer asking for those opened that narrow.
 let terminalColumns: number | undefined
 
 function fullWidth(): number {
@@ -1652,7 +1653,6 @@ export const register: Register = (on, options) => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.viewport !== undefined) terminalColumns = e.viewport.columns
     const list = await read($, sessions)
     if (e.props.hasSurvey || list.length === 0) return next(e)
 
@@ -2379,7 +2379,8 @@ export const register: Register = (on, options) => {
             <Text bold>{header?.name ?? state.sessionId}</Text>
             <Text dimColor>{`  ${facts.join(' · ')}`}</Text>
           </Text>
-          <Box flexDirection="row" gap={1}>
+          {/* In a pane too narrow for the three, each wraps whole rather than being squeezed to a column of letters. */}
+          <Box flexDirection="row" columnGap={1} flexWrap="wrap">
             <Button key="viewer-terminal" label="terminal" plain onPress={() => void focusTerminal()} />
             <Button
               key="viewer-end"

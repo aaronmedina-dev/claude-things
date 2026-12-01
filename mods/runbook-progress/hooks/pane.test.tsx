@@ -104,6 +104,41 @@ test('a step’s name is a link that opens the runbook in VS Code at that step, 
   ])
 })
 
+test('on the terminal a name is a plain Button, so no file address is printed where the terminal has no hyperlinks', async ($, on) => {
+  const { state } = engine(on)
+  await start($)
+  await runSkill($, 'TASKS/dev-runbook.md')
+  const line = (heading: string) => RUNBOOK.split('\n').findIndex(text => text.startsWith(heading)) + 1
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' } as never)
+  // A link is what such a terminal draws as its text then its address: none is drawn, in any element.
+  expect(await ui.findAll({ type: 'Markdown' })).toEqual([])
+  expect(JSON.stringify(await ui.drawn())).not.toContain('file://')
+  const names = await ui.findAll({ type: 'Button' })
+  expect(names.map(el => [el.props.key, el.props.label, el.props.plain])).toEqual([
+    ['open-file', 'dev-runbook.md', true],
+    ['phase-0', 'Phase 0: Prepare', true],
+    ['open-0.1', '0.1 Session directory and helpers', true],
+    ['open-0.2', '0.2 Tools and identity', true],
+    ['phase-1', 'Phase 2: The golden AMI', true],
+    ['open-2.1', '2.1 PR: minimum PHP version check', true],
+    ['open-2.2', '2.2 Merge and wait for the AMI build', true],
+    ['open-2.3', '2.3 Check the new AMI', true],
+    ['phase-2', 'Phase 3: Deploy', true],
+    ['open-3.1', '3.1 Deploy', true],
+    ['open-status', 'Run status table', true],
+    ['open-issues', 'Issues log (1)', true],
+  ])
+  await ui.press({ key: 'open-2.2' })
+  await ui.press({ key: 'phase-1' })
+  await ui.press({ key: 'open-issues' })
+  await ui.unmount()
+  expect(state.ran).toEqual([
+    ['open', `vscode://file${PATH}:${line('### 2.2')}`],
+    ['open', `vscode://file${PATH}:${line('## Phase 2')}`],
+    ['open', `vscode://file${PATH}:${line('### Issues log')}`],
+  ])
+})
+
 test('Claude’s report fills the step’s bar, and only for a step in the table', async ($, on) => {
   engine(on)
   await start($)

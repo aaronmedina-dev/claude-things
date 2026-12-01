@@ -11,6 +11,8 @@ export const WAITING = '#D9A520'
 export const FAIL = '#D0453F'
 export const BLOCKED = '#E8873A'
 export const MUTED = '#8a8a8a'
+// A name that opens the runbook, where it is drawn as a Button: a blue near the one the host draws a link in.
+export const LINK = 'blueBright'
 
 export type Mark = { glyph: string; color: string; isDim: boolean }
 

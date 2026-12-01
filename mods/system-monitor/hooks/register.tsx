@@ -145,7 +145,9 @@ export const register: Register = on => {
     }
 
     // The engine refuses a size on any Box holding what next(e) drew, so the panel is pushed to the
-    // right edge by the row's spacing rather than by giving the left side a width.
+    // right edge by the row's spacing rather than by giving the left side a width. A hook above this
+    // one cannot be reached from here: clawd-wave's reads this shape, a row of two parts pushed apart,
+    // and stands Clawd over the left part, so the panel is beside Clawd in either order.
     return (
       <Box flexDirection="row" justifyContent="space-between">
         <Box flexDirection="column">{below}</Box>

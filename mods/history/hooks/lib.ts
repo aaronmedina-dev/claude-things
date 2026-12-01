@@ -185,17 +185,81 @@ export function sessionsHoldingAll(filesPerWord: readonly (readonly string[])[])
   return hits
 }
 
-// An extended regex for grep matching `word` literally, with up to `context` characters either side.
-export function snippetPattern(word: string, context = 70): string {
-  const literal = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return `.{0,${context}}${literal}.{0,${context}}`
+// Where the first hit starts, in bytes from the start of the file, from `grep -ob` output
+// (`<offset>:<match>` per hit), or undefined when grep printed none.
+export function matchOffset(grepOutput: string): number | undefined {
+  const digits = /^(\d+):/.exec(grepOutput)?.[1]
+  return digits === undefined ? undefined : Number(digits)
 }
 
-// grep's match is raw JSON line text, so its escapes are undone enough to read.
-export function cleanSnippet(raw: string): string {
-  const firstMatch = raw.split('\n')[0] ?? ''
-  const text = firstMatch.replace(/\\[nrt]/g, ' ').replace(/\\"/g, '"').replace(/\\\\/g, '\\')
-  return oneLine(`…${text.trim()}…`, 160)
+const MAX_SNIPPET = 160
+// How much is quoted ahead of the hit: little, so the word still shows where a pane cuts the line.
+const SNIPPET_LEAD = 24
+// What can stand between two strings of a JSON line: punctuation, and at most one number or literal.
+const BETWEEN_STRINGS = /^[\s:,{}[\]]*(?:(?:true|false|null|-?\d[\d.eE+-]*)[\s:,{}[\]]*)?$/
+
+// Inside a JSON string a character after an odd run of backslashes is escaped: `\"` is no closing quote.
+function isEscaped(text: string, at: number): boolean {
+  let slashes = 0
+  while (text[at - 1 - slashes] === '\\') slashes += 1
+  return slashes % 2 === 1
+}
+
+function openingQuote(line: string, before: number): number {
+  for (let i = before - 1; i >= 0; i -= 1) if (line[i] === '"' && !isEscaped(line, i)) return i
+  return -1
+}
+
+function closingQuote(line: string, from: number): number {
+  for (let i = isEscaped(line, from) ? from + 1 : from; i < line.length; i += 1) {
+    if (line[i] === '\\') i += 1
+    else if (line[i] === '"') return i
+  }
+  return -1
+}
+
+// The inside of a JSON string, or a piece of one, as the text it stands for.
+function unescapeJson(body: string): string {
+  // An escape the piece ends partway through cannot be read, so it is left off.
+  const cut = /\\(?:u[0-9a-fA-F]{0,3})?$/.exec(body)
+  const whole = cut !== null && !isEscaped(body, cut.index) ? body.slice(0, cut.index) : body
+  try {
+    return JSON.parse(`"${whole}"`) as string
+  } catch {
+    // A piece that starts partway through an escape; the common escapes are still undone.
+    return whole.replace(/\\[nrt]/g, ' ').replace(/\\"/g, '"').replace(/\\\\/g, '\\')
+  }
+}
+
+/*
+ * The first hit of `word` in `stretch`, quoted in context. `stretch` is raw transcript cut out by
+ * bytes around the hit, so it starts and ends anywhere and may run over other lines. When the hit
+ * sits in a JSON string that is a value (a prompt, a reply, tool output), only that string is quoted,
+ * unescaped; a hit in a key or between strings is quoted raw. Nothing is quoted that is not there:
+ * an ellipsis marks each end where the text goes on.
+ */
+export function snippetAround(stretch: string, word: string): string {
+  // A character the cut went through arrives as U+FFFD.
+  const whole = stretch.replace(/^\uFFFD+|\uFFFD+$/g, '')
+  const hit = word === '' ? null : new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').exec(whole)
+  if (hit === null) return ''
+  const lineStart = whole.lastIndexOf('\n', hit.index) + 1
+  const lineEnd = whole.indexOf('\n', hit.index)
+  const line = whole.slice(lineStart, lineEnd === -1 ? undefined : lineEnd)
+  const at = hit.index - lineStart
+  const open = openingQuote(line, at)
+  const close = closingQuote(line, at)
+  const isKey = close !== -1 && /^\s*:/.test(line.slice(close + 1))
+  const isBetween = open !== -1 && close !== -1 && BETWEEN_STRINGS.test(line.slice(open + 1, close))
+  const isText = !isKey && !isBetween && (close === -1 || close >= at + hit[0].length)
+  const start = isText ? open + 1 : 0
+  const end = isText && close !== -1 ? close : line.length
+  const read = isText ? unescapeJson : (text: string) => text
+  const before = read(line.slice(start, at)).replace(/\s+/g, ' ').trimStart()
+  const lead = before.length > SNIPPET_LEAD ? before.slice(-SNIPPET_LEAD).replace(/^\S*\s/, '') : before
+  const goesOnBefore = before.length > SNIPPET_LEAD || lineStart + start === 0
+  const goesOnAfter = isText ? close === -1 : lineEnd === -1
+  return oneLine(`${goesOnBefore ? '…' : ''}${lead}${read(line.slice(at, end))}${goesOnAfter ? '…' : ''}`, MAX_SNIPPET)
 }
 
 // Single-quoted for zsh and sh: nothing inside expands, and a quote is closed, escaped and reopened.

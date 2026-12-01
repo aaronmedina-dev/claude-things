@@ -27,6 +27,8 @@ declare module 'claude-code' {
       contentQuery: string
       contentHits: Record<string, ContentHit>
       isSearchingContents: boolean
+      // How many times Enter was pressed in the search box, which is drawn under a new key each time.
+      searchSubmits: number
       checkedAt: number
       isScanning: boolean
       selected: string | null

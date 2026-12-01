@@ -47,6 +47,60 @@ The module runs in an environment of its own, with no DOM and no Node. Everythin
 reached through `$`. The same mod draws in the terminal, the desktop app and VS Code, because it
 describes its interface with the elements each surface provides.
 
+## Why a mod, when you could just tell Claude?
+
+You can write "always open pull requests as drafts" in a prompt or in `CLAUDE.md`, and most of the
+time Claude will do it. A mod makes it happen every time. The difference is who carries the rule
+out.
+
+An instruction is text the model reads. It is one consideration among everything else in the
+conversation, and following it is a judgement the model makes afresh on each turn. A mod's hook is
+code the engine runs when the event happens. The model is not asked, so it cannot forget the rule,
+misread it or be talked out of it.
+
+| | An instruction in a prompt or `CLAUDE.md` | A mod |
+| --- | --- | --- |
+| Who carries it out | The model, each time it judges that the instruction applies | Claude Code's engine, on every event the hook matches |
+| When it can be missed | A long session where it has faded, an instruction given mid-conversation and lost when the conversation is compacted, a later instruction that conflicts with it, a case the wording did not foresee | The mod is not loaded, its hook fails, or another plugin answers the event first (the limits are below) |
+| Can later text override it | Yes: a later prompt, or text in a file or web page Claude reads, can argue against it | No. Text cannot change what code does |
+| What it costs | Its words sit in the context and are paid for on every turn | Nothing per turn, unless the mod itself calls the model |
+| How you know it works | By watching what Claude does | By tests: `claude plugin test` runs the hook against the engine |
+| What it is good at | Judgement, taste, anything that depends on context | Rules with a yes or no answer, and anything to show, count or remember |
+
+The same rule, both ways:
+
+- **"Open every pull request as a draft."** As an instruction, Claude adds `--draft` when it
+  remembers to. commit-guard adds it to every `gh pr create` before the command runs.
+- **"Never commit secrets."** As an instruction, Claude has to notice the secret. commit-guard scans
+  the added lines of every commit Claude runs and holds the commit until you decide.
+- **"Tell me what you assumed."** As an instruction, you get a list when Claude thinks to give one.
+  assumption-review asks after every task.
+
+### "Every time" has limits
+
+A mod is more dependable than an instruction. It is not infallible.
+
+- **It has to be loaded.** A mod that is not installed, was added after the session started, or is
+  blocked by an organisation's policy does nothing.
+- **A hook that fails is skipped.** If a hook throws or answers in the wrong shape, the engine skips
+  it and carries on as if it were not there. A hook that guards something should end with a `.catch`
+  handler that refuses, as the example above does. commit-guard does: if its own hook fails, the
+  command is blocked.
+- **Another plugin can answer first.** Hooks form a chain. A plugin higher in the chain, such as an
+  organisation's policy plugin, can answer an event without passing it on, and the hooks beneath it
+  never run.
+- **A hook sees only what it hooks.** commit-guard checks the commits Claude runs through its Bash
+  tool. A commit you type in your own terminal never passes through Claude Code, so nothing checks
+  it.
+- **A mod that calls the model keeps the model's judgement for that part.** assumption-review always
+  asks, but the list that comes back is still a model's answer.
+- **The API is early access.** A Claude Code update can change an event, and a mod can stop working
+  until it is updated.
+
+None of this makes instructions the wrong tool. Most of what you want from Claude is judgement, and
+only an instruction can ask for that. Use an instruction or a skill for how to think about a task,
+and a mod for the few rules that must hold whatever happens and for anything you want to see.
+
 ## Mods, skills, commands and classic hooks
 
 They are easy to mix up because all four customise Claude Code. They work at different layers.

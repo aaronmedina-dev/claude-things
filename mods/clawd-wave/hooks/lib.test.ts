@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { ALL_SPRITES, SPRITE_WIDTH, beside, bubbleText, compose, greet, maxX, nextRoutine } from './lib'
+import { ALL_SPRITES, SPRITE_WIDTH, beside, bubbleText, compose, greet, maxX, nextRoutine, sides } from './lib'
 import type { Moment } from './lib'
 import { cellsSvg, spriteCells } from './pixels'
 
@@ -172,4 +172,14 @@ test('the bubble says what fits in the room and nothing when there is too little
   expect(bubbleText('On it!', 20)).toBe('On it!')
   expect(bubbleText('Tests green? Ship it!', 15)).toBe('Tests gre…')
   expect(bubbleText('Hi', 10)).toBeNull()
+})
+
+test('only a row of two parts pushed apart is a band split in two', () => {
+  const box = (props: Record<string, string>, ...children: string[]) => ({ type: 'Box' as const, props, children })
+  expect(sides(box({ flexDirection: 'row', justifyContent: 'space-between' }, 'rows', 'panel'))).toEqual({ left: 'rows', right: 'panel' })
+  expect(sides(box({ flexDirection: 'row', justifyContent: 'space-between' }, 'one', 'two', 'three'))).toBeNull()
+  expect(sides(box({ flexDirection: 'row' }, 'rows', 'panel'))).toBeNull()
+  expect(sides(box({ flexDirection: 'column' }, 'rows', 'panel'))).toBeNull()
+  expect(sides({ type: 'Text', children: ['rows'] })).toBeNull()
+  expect(sides('rows')).toBeNull()
 })

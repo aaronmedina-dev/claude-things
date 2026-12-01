@@ -2,7 +2,17 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Assumption, Verdict } from '../types'
-import { checkSubmit, correctionPrompt, parseAssumptions, parseToggle, reviewPrompt, submitSummary, toAssumptions } from './lib'
+import {
+  checkSubmit,
+  correctionPrompt,
+  hiddenNotice,
+  openReply,
+  parseAssumptions,
+  parseToggle,
+  reviewPrompt,
+  submitSummary,
+  toAssumptions,
+} from './lib'
 
 const PANE = 'assumptions'
 // The marks the rizz-progress panel uses: a tick for done, a cross for failed, a ring for waiting.
@@ -12,10 +22,22 @@ const MARK: Record<Verdict, { glyph: string; color: string }> = {
   unset: { glyph: '○', color: '#D9A520' },
 }
 const TITLE = 'Assumptions'
+// How long the surface has to draw a new review before the person is told its pane is not on screen.
+const DRAW_WAIT_MS = 2000
+// Longer than a toast's usual four seconds: whoever gets this one is reading the panel that covers the review.
+const HIDDEN_TOAST_MS = 10_000
+// The keyboard reaches a pane a frame or so after `$.ui.open` resolves, so it is looked for more than once.
+const FOCUS_CHECKS = 5
+const FOCUS_CHECK_MS = 100
 
 const review = atom({ plugin: 'assumption-review', key: 'review' } as const, null)
 const isChecking = atom({ plugin: 'assumption-review', key: 'isChecking' } as const, false)
 const isEnabledHere = atom({ plugin: 'assumption-review', key: 'isEnabled' } as const, null)
+
+// The turn whose review a surface last drew. While Claude Code's own diff panel has the dock the engine still answers
+// `isPlaced` and `isShown` for a pane under it and asks for no `ui.render`, so a draw is the only proof the pane is on
+// screen. A module variable because a render hook may not write state; a reload forgets it, at worst one notice too many.
+let drawnTurnId: string | undefined
 
 async function attentionPath($: EngineInterface): Promise<string | undefined> {
   const home = await $.env.get('HOME')
@@ -51,11 +73,31 @@ async function collect($: EngineInterface, turnId: string, answer: string): Prom
     const opened = await $.ui.open({ id: PANE, title: TITLE })
     if (!opened.isPlaced) {
       $.ui.toast(`${texts.length} assumption${texts.length === 1 ? '' : 's'} to review: run /assumptions`)
+      return
     }
+    $.clock.after(DRAW_WAIT_MS, () => void tellIfHidden($, turnId))
   } finally {
     $.ui.status(undefined)
     await update($, isChecking, () => false)
   }
+}
+
+// A toast, never a request for the keyboard: the person may be typing their next prompt.
+async function tellIfHidden($: EngineInterface, turnId: string): Promise<void> {
+  const current = await read($, review)
+  if (current === null || current.turnId !== turnId || drawnTurnId === turnId) return
+  $.ui.toast(hiddenNotice(current.items.length), { timeoutMs: HIDDEN_TOAST_MS })
+}
+
+// Whether the pane got the keyboard /assumptions asked for. A command just entered leaves the prompt free to hand it
+// over, and the surface gives it only to a pane it raised: the one answer of the engine's that is false for a pane
+// under its diff panel.
+async function hasKeyboard($: EngineInterface): Promise<boolean> {
+  for (let check = 0; check < FOCUS_CHECKS; check++) {
+    if (check > 0) await $.clock.sleep(FOCUS_CHECK_MS)
+    if ((await $.ui.panes()).some(pane => pane.id === PANE && pane.isFocused)) return true
+  }
+  return false
 }
 
 async function isEnabledNow($: EngineInterface, isEnabledByDefault: boolean): Promise<boolean> {
@@ -155,14 +197,16 @@ export const register: Register = (on, options) => {
     }
   })
 
-  on('command.run', { command: 'assumptions' }, async $ => {
+  on('command.run', { command: 'assumptions' }, async ($, e) => {
     const current = await read($, review)
     if (current === null) {
       return { text: (await read($, isChecking)) ? 'Still checking the last task for assumptions.' : 'No assumptions to review.' }
     }
     await $.ui.open({ id: PANE, title: TITLE, focus: true })
+    // Asked only in the fullscreen layout, the one with a dock for the diff panel to hold.
+    const isInFront = !e.presentation.isFullscreen || (await hasKeyboard($))
 
-    return { text: `${current.items.length} assumption${current.items.length === 1 ? '' : 's'} to review.` }
+    return { text: openReply(current.items.length, isInFront) }
   })
 
   on('turn.complete', async ($, e, next) => {
@@ -185,6 +229,7 @@ export const register: Register = (on, options) => {
     if (current === null) {
       return <Text dimColor>{(await read($, isChecking)) ? 'Checking the last task…' : 'No assumptions to review.'}</Text>
     }
+    drawnTurnId = current.turnId
 
     const tagged = current.items.filter(item => item.verdict !== 'unset').length
     const wrong = current.items.filter(item => item.verdict === 'wrong').length

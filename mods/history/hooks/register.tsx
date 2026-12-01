@@ -3,10 +3,10 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { ContentHit, HistoryEntry } from '../types'
 import {
-  cleanSnippet,
   formatAge,
   groupByDay,
   isSessionTranscript,
+  matchOffset,
   matchesQuery,
   openFolderArgv,
   parseLivePids,
@@ -16,13 +16,14 @@ import {
   sessionMonitorOpenWith,
   sessionsHoldingAll,
   shortPath,
-  snippetPattern,
+  snippetAround,
   summarizeTranscript,
   titleOf,
 } from './lib'
 import type { TranscriptSummary } from './lib'
 
 const PANE = 'history'
+const SEARCH_KEY = 'history-search'
 const PANE_BG = '#333333'
 const TITLE = 'History'
 const ACCENT = '#14B8A6'
@@ -35,6 +36,9 @@ const MAX_PARSED = 100
 const DEFAULT_LIMIT = 40
 const GREP_TIMEOUT_MS = 30_000
 const MAX_SNIPPETS = 60
+// The stretch of transcript cut out around a hit to quote it: its bytes in all, and those before the hit.
+const SNIPPET_BYTES = 480
+const SNIPPET_BYTES_BEFORE = 160
 
 const entries = atom({ plugin: 'history', key: 'entries' } as const, [])
 const query = atom({ plugin: 'history', key: 'query' } as const, '')
@@ -44,6 +48,7 @@ const selected = atom({ plugin: 'history', key: 'selected' } as const, null)
 const contentQuery = atom({ plugin: 'history', key: 'contentQuery' } as const, '')
 const contentHits = atom({ plugin: 'history', key: 'contentHits' } as const, {})
 const isSearchingContents = atom({ plugin: 'history', key: 'isSearchingContents' } as const, false)
+const searchSubmits = atom({ plugin: 'history', key: 'searchSubmits' } as const, 0)
 
 type Transcript = { path: string; sessionId: string; mtimeMs: number; size: number }
 
@@ -188,6 +193,20 @@ async function filesHolding($: EngineInterface, root: string, word: string): Pro
 }
 
 /*
+ * The first hit of `word` in a transcript, quoted in context. A grep pattern that asks for the
+ * context itself (`.{0,70}word.{0,70}`) takes seconds per megabyte, so grep only says where the
+ * fixed string first is and dd cuts that stretch out, each given its arguments directly with no shell.
+ */
+async function quoteFirstHit($: EngineInterface, path: string, word: string): Promise<string> {
+  const found = await $.process.run(['grep', '-m1', '-obiF', '-e', word, path], { timeoutMs: 5000 })
+  const offset = matchOffset(found.stdout)
+  if (offset === undefined) return ''
+  const skip = Math.max(0, offset - SNIPPET_BYTES_BEFORE)
+  const cut = await $.process.run(['dd', `if=${path}`, 'bs=1', `skip=${skip}`, `count=${SNIPPET_BYTES}`], { timeoutMs: 5000 })
+  return snippetAround(cut.stdout, word)
+}
+
+/*
  * Titles and last prompts are all the pane keeps, so a word said only mid-session (or only inside a
  * subagent or workflow) is found by reading every transcript in full. That is grep's job, run once
  * per word on Enter rather than on every keystroke.
@@ -213,10 +232,7 @@ async function searchContents($: EngineInterface, text: string): Promise<void> {
       let snippet = ''
       if (quoted < MAX_SNIPPETS) {
         quoted += 1
-        const run = await $.process
-          .run(['grep', '-m1', '-oiE', '-e', snippetPattern(words[0] ?? ''), `${root}/${file}`], { timeoutMs: 5000 })
-          .catch(() => undefined)
-        snippet = run === undefined ? '' : cleanSnippet(run.stdout)
+        snippet = await quoteFirstHit($, `${root}/${file}`, words[0] ?? '').catch(() => '')
       }
       hits[id] = { snippet, isInSubagent: !isMain }
     }
@@ -314,6 +330,11 @@ export const register: Register = (on, options) => {
 
     const all = await read($, entries)
     const words = await read($, query)
+    // The terminal empties a field on Enter and draws `value` in it again only once that changes, so
+    // the words searched for would give way to the placeholder. Each Enter moves the box to a new
+    // key instead: a new field, which holds them.
+    const submits = await read($, searchSubmits)
+    const searchKey = submits === 0 ? SEARCH_KEY : `${SEARCH_KEY}-${submits}`
     const chosen = await read($, selected)
     const isLoading = await read($, isScanning)
     const now = (await read($, checkedAt)) || Date.now()
@@ -430,13 +451,16 @@ export const register: Register = (on, options) => {
         {Input !== undefined && (
           <Box borderStyle="round" borderColor={ACCENT} paddingX={1} marginTop={1}>
             <Input
-              key="history-search"
+              key={searchKey}
+              autoFocus
               value={words}
               placeholder="Filter titles, prompts and folders · Enter searches inside transcripts…"
               onInput={value => void update($, query, () => value)}
               onSubmit={value => {
                 const words = value.trim()
-                void update($, query, () => words).then(() => searchContents($, words))
+                void update($, query, () => words)
+                  .then(() => update($, searchSubmits, count => count + 1))
+                  .then(() => searchContents($, words))
               }}
             />
           </Box>

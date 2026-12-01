@@ -1,6 +1,6 @@
 # session-monitor
 
-[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.7.0
+[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.7.1
 
 A master view of every Claude Code session running on this machine, grouped by git repository and
 worktree. It reads the session registry every 2 seconds and gives each live session a phase:
@@ -234,7 +234,7 @@ surface draws the tab row when several are open.
   Subagent work and the summary a compaction writes for the model are left out. Click a tool line or a thinking line to open it: an edit shows its diff.
 - **Header**: phase, name, repository, branch, model and permission mode. **terminal** focuses the
   session's terminal, **end** (key **e**) jumps to the newest row and follows again, **close** (key
-  **x**) closes the tab.
+  **x**) closes the tab. In a pane too narrow for one line, the controls wrap onto rows under the name.
 - **Following**: new rows scroll into view while you are at the end. Scroll up to read and it stops
   following until you press **end** or scroll back down. While you read, the row at the top of the
   screen stays put: new rows wait below (`… n newer rows below; press e for the end`) and the viewer
@@ -276,6 +276,8 @@ surface draws the tab row when several are open.
 - **Panes open full width.** `/sessions` and each transcript viewer ask to dock as wide as the
   terminal. In the fullscreen layout Claude Code gives the dock as much of that as its layout
   spares, and a width you dragged the dock to wins over the request. On the main screen (not fullscreen) a pane opens inline and already spans the full width.
+  The terminal's width is read when you run `/sessions`: after widening the terminal, run `/sessions`
+  again and the pane, and each viewer you open after that, asks for the new width.
 - **Remote approve is one switch for every session**, once the `remoteApprove` setting is on. While it is on, every tool call that asks for
   permission writes its input to `~/.claude/session-monitor/requests/` so the pane can show it. Turn it off
   with **r** when you do not need it. Each session reads the switch at its 2-second refresh, so a
@@ -337,7 +339,7 @@ surface draws the tab row when several are open.
   Anything that can write to `~/.claude` can already run code through hooks and mods, so this adds no
   new way in, but keep the web monitor itself on localhost unless it has proper authentication.
 - Focusing a terminal uses AppleScript, so it works on macOS only.
-- Tests: `claude plugin test mods/session-monitor` (133 tests).
+- Tests: `claude plugin test mods/session-monitor` (134 tests).
 
 ## Install
 

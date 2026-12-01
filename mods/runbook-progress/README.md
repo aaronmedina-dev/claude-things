@@ -1,6 +1,6 @@
 # runbook-progress
 
-[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.0
+[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.1
 
 A Runbook pane for the runbook `/runbook` is working through: a deployment, a migration, an
 incident fix or any other runbook. It reads the runbook's **Run status** table itself, every time
@@ -17,7 +17,7 @@ Its look is rizz-progress's: the same colours and marks, and the hard-hat crab (
 
 **What it shows**
 
-- On top, the runbook's file name as a link that opens it in VS Code; under it the runbook's
+- On top, the runbook's file name, which opens it in VS Code when clicked; under it the runbook's
   title, `done of total`, the steps under way, blocked or failed steps and open issues, and a bar
   for the whole run.
 - Each `##` phase as a coloured circle (green done, blinking blue under way, red when a step in it
@@ -27,10 +27,13 @@ Its look is rizz-progress's: the same colours and marks, and the hard-hat crab (
   steps run concurrently), `○` pending, `◆` blocked, `✗` failed, `–` skipped. A step under way also
   shows how long it has run and a bar: filled when Claude reports a figure through the mod's `step`
   tool (`9 of 14 · AMI build running`), moving otherwise.
-- **Click a step's or a phase's name** (drawn as a link) to open the runbook in VS Code at its
-  heading (a step without its own `### <id>` heading opens at the top of the file and is listed under
+- **Click a step's or a phase's name** to open the runbook in VS Code at its heading (a step
+  without its own `### <id>` heading opens at the top of the file and is listed under
   **Other steps**). **Run status table** opens it at the Run status heading; **Issues log (n)**,
-  shown while issues are open, at the Issues log. The pane draws no buttons.
+  shown while issues are open, at the Issues log. In the terminal each name is a plain button (its
+  label alone, no frame): click it, or focus the pane, Tab to it and press Enter. The pane reads the
+  same whether or not the terminal supports hyperlinks. The desktop app and VS Code draw the names
+  as links.
 - The Run status section's "Current step… Progress:" line, above the links. The header reads
   `Complete · …` when the run is done, and the run bar is red while a step is blocked or failed.
 - A toast when a step turns blocked or failed, and when the last step is done.
@@ -67,7 +70,7 @@ Its look is rizz-progress's: the same colours and marks, and the hard-hat crab (
   step leaves `in progress`.
 - On a host whose UI has no `Progress` element (older Claude Code builds), the bars are drawn in
   text instead.
-- Tests: `claude plugin test mods/runbook-progress` (17 tests).
+- Tests: `claude plugin test mods/runbook-progress` (18 tests).
 
 ## Install
 

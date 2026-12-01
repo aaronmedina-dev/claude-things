@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { ElementConstructor, EngineInterface, ProgressProps, Register } from 'claude-code'
 
 import type { Followed, Report, Runbook } from '../types'
-import { DONE, FAIL, LIVE, crabSize, crabSvg, phaseMark, stepMark } from './draw'
+import { DONE, FAIL, LINK, LIVE, crabSize, crabSvg, phaseMark, stepMark } from './draw'
 import { countsOf, fmtAge, newsOf, parseRunbook, phaseState, reportText, resolvePath, runningSince, vscodeUrl } from './runbook'
 
 const PANE = 'runbook-progress'
@@ -189,7 +189,7 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const ui = $.ui.resolve(e)
-    const { Box, Text, Markdown } = ui
+    const { Box, Text, Markdown, Button } = ui
     // A newer host draws its own bar; an older one has no Progress, and a coloured text bar stands in.
     const Progress = 'Progress' in ui ? (ui as unknown as { Progress: ElementConstructor<ProgressProps> }).Progress : undefined
     // The crab is a picture; the terminal has no Svg, and the pane reads the same without it.
@@ -209,15 +209,24 @@ export const register: Register = on => {
     const isDone = isFinished(runbook)
     const openAt = (line: number | undefined) => () => void $.process.run(['open', vscodeUrl(path, line)]).catch(() => undefined)
     const href = `file://${encodeURI(path)}`
-    // One link per Markdown, so its key alone says which line it opens.
-    const link = (key: string, text: string, line: number | undefined, style: { isBold?: boolean; isDim?: boolean } = {}) => (
-      <Markdown
-        key={key}
-        text={`${style.isBold ? '**' : ''}[${linkText(text)}](${href})${style.isBold ? '**' : ''}`}
-        {...(style.isDim ? { dimColor: true } : {})}
-        onLinkPress={openAt(line)}
-      />
-    )
+    // One link per Markdown, so its key alone says which line it opens. A terminal without hyperlinks
+    // draws a link as its text then its whole address, and nothing tells a hook which terminal has them:
+    // there every name is a plain Button under the same key, whose press opens the same line.
+    const link = (key: string, text: string, line: number | undefined, style: { isBold?: boolean; isDim?: boolean } = {}) =>
+      e.surface === 'terminal' ? (
+        <Button key={key} label={text} plain onPress={openAt(line)}>
+          <Text color={LINK} bold={style.isBold} dimColor={style.isDim}>
+            {text}
+          </Text>
+        </Button>
+      ) : (
+        <Markdown
+          key={key}
+          text={`${style.isBold ? '**' : ''}[${linkText(text)}](${href})${style.isBold ? '**' : ''}`}
+          {...(style.isDim ? { dimColor: true } : {})}
+          onLinkPress={openAt(line)}
+        />
+      )
     const name = path.split('/').pop() ?? path
     const crab = crabSize(1)
     const bar = (key: string, label: string, color: string, valueText: string, value?: number, max?: number) =>

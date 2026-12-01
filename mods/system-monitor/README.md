@@ -3,9 +3,8 @@
 [All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.0
 
 A small panel above the prompt with this Mac's CPU load, memory use and internet connection. It sits
-at the right of the band, beside Clawd, and refreshes every 5 seconds. When you load both mods from
-folders, list system-monitor before clawd-wave: the other way round the panel can stack under Clawd
-and be cut off.
+at the right of the band, beside Clawd, and refreshes every 5 seconds. It does not matter which of
+system-monitor and clawd-wave is listed first.
 
 ![The CPU, RAM and NET panel beside Clawd, with readings changing and one dropped connection that recovers](../../docs/assets/gifs/system-monitor.gif)
 
@@ -52,8 +51,12 @@ open keep showing or hiding it until they restart.
   last 4 seconds is reused from `~/.claude/system-monitor/sample.json` (this machine only), so several sessions
   do not each run the commands.
 - A failed reading leaves the last one on screen until the next.
+- On newer Claude Code builds (seen on 2.1.325) each mod's row in the band is drawn on a line of its own, so the panel sits above or below Clawd there, not beside it.
+- On 2.1.304 the panel is beside Clawd whichever of the two mods loads first. One arrangement still stacks it
+  under Clawd: clawd-wave listed first, system-monitor last, and another mod that draws in the band
+  (session-monitor, for example) between them.
 - Each reading sends one ping to 1.1.1.1 and, if that fails, one HTTP request to captive.apple.com.
-- Tests: `claude plugin test mods/system-monitor` (7 tests).
+- Tests: `claude plugin test mods/system-monitor` (9 tests).
 
 ## Install
 

@@ -1,6 +1,6 @@
 {
   "name": "history",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pane of recent Claude Code sessions, running or ended, grouped by day: search them, open their folder, copy a resume command",
   "author": {
     "name": "Aaron Medina",

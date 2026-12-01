@@ -1,3 +1,5 @@
+import type { RenderNode } from 'claude-code'
+
 import type { Clip, Portal, PortalKind, Scene, Stage } from '../types'
 
 export const SPRITE_WIDTH = 10
@@ -512,4 +514,13 @@ export const beside = (current: Pick<Scene, 'say' | 'mark'>, room: number): stri
   }
   if (current.mark !== null) return [` ${current.mark}`, ' ', ' ', ' ']
   return [' ', ' ', ' ', ' ']
+}
+
+// The band as a mod beneath Clawd's hook may hand it over: split in two, what that mod found beneath on
+// the left and its own drawing pushed to the right edge (system-monitor's panel). Null for any other.
+export const sides = (below: RenderNode): { left: RenderNode; right: RenderNode } | null => {
+  if (typeof below === 'string' || below.type !== 'Box') return null
+  const isSplit = below.props?.flexDirection === 'row' && below.props.justifyContent === 'space-between'
+  const [left, right, ...rest] = below.children ?? []
+  return isSplit && left !== undefined && right !== undefined && rest.length === 0 ? { left, right } : null
 }

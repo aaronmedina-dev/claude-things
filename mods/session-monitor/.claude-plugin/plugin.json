@@ -1,6 +1,6 @@
 {
   "name": "session-monitor",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Side pane tracking every running Claude Code session on this machine, grouped by repository and git worktree: who needs you, who is working, who is done, on which model, with the account's rate limits in its footer, and a live transcript tab per session with a box to message it",
   "author": {
     "name": "Aaron Medina",

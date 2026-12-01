@@ -1,6 +1,6 @@
 {
   "name": "idea-jar",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A jar of ideas shared by every Claude Code session: /idea <text> adds one, /idea opens the list to tick done, archive, trash, edit and reorder",
   "author": {
     "name": "Aaron Medina",

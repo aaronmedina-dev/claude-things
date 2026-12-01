@@ -1,6 +1,6 @@
 {
   "name": "runbook-progress",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A Runbook pane that follows the Run status table of the runbook /runbook works through: each phase and step with its status, a bar on the steps under way, and a click on a step's name opens the runbook at that step in VS Code",
   "author": {
     "name": "Aaron Medina",

@@ -24,9 +24,30 @@ test('the history pane draws its heading, search box and a status line on every 
   }
 })
 
+test('the search box takes the keyboard when the pane does, so typing filters without a Tab', async $ => {
+  const ui = await $.ui.mount({ plugin: 'history', surface: 'terminal', ...PANE })
+  expect((await ui.find({ type: 'Input' }))?.props.autoFocus).toBe(true)
+  await ui.unmount()
+})
+
 test('typing in the search box keeps the words as the search', async $ => {
   const ui = await $.ui.mount({ plugin: 'history', surface: 'terminal', ...PANE })
   await ui.input({ key: 'history-search', text: 'zzqq-no-such-session', kind: 'change' })
   expect((await ui.find({ key: 'history-search' }))?.text).toBe('zzqq-no-such-session')
+  await ui.unmount()
+})
+
+test('Enter keeps the words in the search box: it is drawn as a new field holding them', async ($, on) => {
+  // The terminal empties a field on Enter, so the same field drawn again would show its placeholder.
+  on('env.get', () => ({ value: '/home/tester' }))
+  on('fs.exists', () => ({ value: false }))
+
+  const ui = await $.ui.mount({ plugin: 'history', surface: 'terminal', ...PANE })
+  await ui.input({ key: 'history-search', text: 'zzqq-no-such-session', kind: 'change' })
+  await ui.input({ key: 'history-search', text: 'zzqq-no-such-session' })
+  const box = await ui.find({ type: 'Input' })
+  expect(box?.key).not.toBe('history-search')
+  expect(box?.props.value).toBe('zzqq-no-such-session')
+  expect(box?.props.autoFocus).toBe(true)
   await ui.unmount()
 })

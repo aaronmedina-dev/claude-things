@@ -156,6 +156,37 @@ test('a session row offers its transcript viewer', async ($, on) => {
   await ui.unmount()
 })
 
+test("a viewer opened beside the docked sessions pane asks for the terminal's width, not the conversation column's", async ($, on) => {
+  on('state.get', (_$, e, next) =>
+    e.plugin === 'session-monitor' && e.key === 'sessions' ? { value: { value: SEEDED, version: 1 } } : next(e),
+  )
+  const asked: Record<string, number | undefined> = {}
+  on('ui.open', (_$, e) => {
+    asked[e.id] = e.columns
+    return { value: { isPlaced: true } }
+  })
+  // What the engine would draw beneath the mod's row of the band.
+  on('ui.render', { component: 'AbovePrompt' }, ($$, e) => {
+    const { Text } = $$.ui.resolve(e)
+    return <Text>stock</Text>
+  })
+  // The band as a 150-column terminal draws it: across the terminal, then in the 24 columns a full-width dock leaves.
+  for (const columns of [150, 24]) {
+    const band = await $.ui.mount({
+      plugin: 'session-monitor',
+      surface: 'terminal',
+      component: 'AbovePrompt',
+      props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: columns - 5, scroll: { offset: 0, bodyRows: 10 }, view: {} },
+      viewport: { columns, rows: 40, isFullscreen: true },
+    })
+    await band.unmount()
+  }
+  const ui = await $.ui.mount({ plugin: 'session-monitor', surface: 'terminal', ...PANE })
+  await ui.press({ key: 'session-view-s-2' })
+  expect(asked['sv-s-2']).toBeGreaterThanOrEqual(150)
+  await ui.unmount()
+})
+
 test("a viewer draws a failed call whose output carried colour codes and carriage returns", async ($, on) => {
   const line = (fields: object) => JSON.stringify({ isSidechain: false, ...fields })
   const { rows } = applyTranscriptLines([], [

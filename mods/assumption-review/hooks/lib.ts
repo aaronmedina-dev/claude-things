@@ -100,6 +100,24 @@ export function correctionPrompt(items: readonly Assumption[]): string | undefin
   return lines.join('\n')
 }
 
+function countOf(count: number): string {
+  return `${count} assumption${count === 1 ? '' : 's'}`
+}
+
+// The toast for a review that is ready but was not drawn. It names the one thing known to keep a placed pane off the
+// screen: Claude Code's own diff panel, headed "1 file changed", holds the dock while it is open, and nothing a mod
+// can call moves a pane in front of it. Short enough for the three lines a toast shows.
+export function hiddenNotice(count: number): string {
+  return `${countOf(count)} to review, but not on screen. If the "files changed" panel is in the way, run /diff.`
+}
+
+// The /assumptions reply: it says the review is up only when the pane came to the front.
+export function openReply(count: number, isInFront: boolean): string {
+  if (isInFront) return `${countOf(count)} to review.`
+  const uncover = 'If the "files changed" panel is in the way, /diff or its ✕ closes it.'
+  return `${countOf(count)} to review, but the pane did not come to the front. ${uncover}`
+}
+
 // The line above Submit: what pressing it will do, so nothing about the rerun is a surprise.
 export function submitSummary(items: readonly Assumption[]): string {
   const untagged = items.filter(item => item.verdict === 'unset').length
