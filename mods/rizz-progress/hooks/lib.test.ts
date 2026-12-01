@@ -14,6 +14,9 @@ import {
   fmtClock,
   fmtEta,
   fmtPlanEta,
+  isLive,
+  isWatched,
+  listedStatusOf,
   MAX_ITEMS,
   modelName,
   modeOf,
@@ -23,6 +26,7 @@ import {
   planState,
   progressOf,
   runStatusOf,
+  SETTLE_MS,
   startWorkflow,
   taskNumberOf,
   terminalBarWidth,
@@ -254,6 +258,25 @@ describe('agents', () => {
       'failed',
       'stopped',
     ])
+  })
+
+  // The engine's `waiting` means two things, told apart by whether the run's turn has ended.
+  test('a run whose turn ended is parked by the engine\'s waiting; one still at work is held', () => {
+    expect(listedStatusOf(run({ status: 'running' }), 'waiting')).toBe('waiting')
+    expect(listedStatusOf(run({ status: 'done', endedAt: T0 }), 'waiting')).toBe('parked')
+    expect(listedStatusOf(run({ status: 'parked', endedAt: T0 }), 'waiting')).toBe('parked')
+    // Resumed, stopped or finished, it takes the engine's word as any run does.
+    expect(['running', 'killed', 'completed'].map(status => listedStatusOf(run({ status: 'parked', endedAt: T0 }), status))).toEqual(['running', 'stopped', 'done'])
+
+    const parked = run({ status: 'parked', endedAt: T0 })
+    expect(isLive(parked)).toBe(false)
+    // Its agent is not held on the person, and a workflow does not wait for the shell it left.
+    expect(planState({ source: 'progress', title: 'P', items: [], startedAt: T0 - MIN, updatedAt: T0, isFinished: false }, [parked]).word).toBe('in progress')
+    expect(planFromWorkflow(startWorkflow('k', undefined, undefined, T0 - MIN), [parked], T0).items[0]?.status).toBe('completed')
+    // The engine's list is read for a parked run however long it waits; for an ended one, only just after.
+    expect(isWatched(parked, T0 + 60 * MIN)).toBe(true)
+    expect(isWatched(run({ status: 'done', endedAt: T0 }), T0 + SETTLE_MS - 1)).toBe(true)
+    expect(isWatched(run({ status: 'done', endedAt: T0 }), T0 + SETTLE_MS)).toBe(false)
   })
 })
 

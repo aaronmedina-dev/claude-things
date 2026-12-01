@@ -32,7 +32,8 @@ export type Plans = Partial<Record<PlanSource, Plan>>
 
 export type Costume = 'detective' | 'police' | 'architect' | 'hammer' | 'hardhat' | 'racer' | 'maestro' | 'plain'
 
-export type RunStatus = 'running' | 'waiting' | 'done' | 'failed' | 'stopped'
+// `parked`: its turn is over and the engine holds it for background work it left behind (a shell, a monitor).
+export type RunStatus = 'running' | 'waiting' | 'parked' | 'done' | 'failed' | 'stopped'
 
 export type AgentRun = {
   id: string
