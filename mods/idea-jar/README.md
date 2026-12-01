@@ -1,0 +1,40 @@
+# idea-jar
+
+[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.0
+
+A jar of ideas shared by every session. Drop an idea in mid-task without interrupting Claude, then
+review the list when you have time.
+
+![Three ideas added with /idea, the jar opened, one idea opened and marked done, then the Done tab](../../docs/assets/gifs/idea-jar.gif)
+
+![Idea jar with one idea open](../../docs/assets/screenshots/idea-jar-pane.png)
+
+**How to use it**
+
+- `/idea <title>` or `/idea <title> | <details>` adds an idea straight away, even while Claude is
+  working.
+- `/idea` with nothing after it opens the jar on the List tab.
+- The tabs are **List**, **Done**, **Archived** and **Trash**. Click a tab to switch.
+- On the List tab, type in **New idea** (`title`, or `title | details`) and press Enter.
+- Click an idea, or Tab to it and press Enter, to see its details and actions:
+  - in List: **Done** (**d**), **Edit** (**e**), **Up** (**k**) and **Down** (**j**) where there is
+    room to move, **Archive** (**a**), **Trash** (**t**);
+  - in Done and Archived: **Back to list** (**b**), **Trash** (**t**);
+  - in Trash: **Back to list** (**b**), **Delete forever** (**x**).
+- Esc returns you to the prompt.
+
+**Settings:** none.
+
+**Good to know:** ideas are stored in `~/.claude/idea-jar/ideas.json`. If you keep your Claude Code
+config in git, track that file to share the jar across machines, and keep secrets and personal
+details out of ideas. Two
+sessions changing the jar at the same moment can lose one of the changes. Changes from other sessions
+show up within 3 seconds. Tests: `claude plugin test mods/idea-jar` (9 tests).
+
+## Install
+
+```text
+/plugin install idea-jar --marketplace aaronmedina-dev/claude-things
+```
+
+Other ways to install, and how to remove a mod, are in the [installation guide](../../docs/installation.md).

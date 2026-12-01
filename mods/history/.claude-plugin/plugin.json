@@ -1,0 +1,27 @@
+{
+  "name": "history",
+  "version": "0.1.0",
+  "description": "Pane of recent Claude Code sessions, running or ended, grouped by day: search them, open their folder, copy a resume command",
+  "author": {
+    "name": "Aaron Medina",
+    "url": "https://github.com/aaronmedina-dev"
+  },
+  "homepage": "https://aaronmedina-dev.github.io/claude-things/",
+  "repository": "https://github.com/aaronmedina-dev/claude-things",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "openFolderWith": {
+      "type": "string",
+      "title": "Open folders with",
+      "description": "Command that opens a session's folder, e.g. \"code\" or \"cursor\"; the folder is passed as the last argument. Empty uses the session-monitor mod's setting, else Finder.",
+      "default": ""
+    },
+    "limit": {
+      "type": "number",
+      "title": "Sessions shown",
+      "description": "How many of the most recent sessions the pane lists",
+      "default": 40
+    }
+  }
+}

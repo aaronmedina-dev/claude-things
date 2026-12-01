@@ -1,0 +1,39 @@
+{
+  "name": "session-monitor",
+  "version": "0.7.0",
+  "description": "Side pane tracking every running Claude Code session on this machine, grouped by repository and git worktree: who needs you, who is working, who is done, on which model, with the account's rate limits in its footer, and a live transcript tab per session with a box to message it",
+  "author": {
+    "name": "Aaron Medina",
+    "url": "https://github.com/aaronmedina-dev"
+  },
+  "homepage": "https://aaronmedina-dev.github.io/claude-things/",
+  "repository": "https://github.com/aaronmedina-dev/claude-things",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "openFolderWith": {
+      "type": "string",
+      "title": "Open folders with",
+      "description": "Command that opens a session's folder when you click its path, e.g. \"code\" or \"cursor\"; the folder is passed as the last argument. Empty opens it in Finder.",
+      "default": ""
+    },
+    "openOnStart": {
+      "type": "boolean",
+      "title": "Open at session start",
+      "description": "Open the Sessions pane when a session starts; off, it opens only when you run /sessions (the status row above the prompt shows either way)",
+      "default": false
+    },
+    "showPorts": {
+      "type": "boolean",
+      "title": "Count listening ports",
+      "description": "Show in the Sessions footer how many TCP ports the sessions and the processes they started are listening on; checked with lsof every 30 seconds",
+      "default": false
+    },
+    "remoteApprove": {
+      "type": "boolean",
+      "title": "Remote approve",
+      "description": "Let the Sessions pane and transcript tabs Allow or Deny another session's permission prompts (then toggled with r in the pane). Off, this mod adds no permission-check hook and request cards show what the call would do with a note to answer it in the session's window. Questions (AskUserQuestion) can be answered either way",
+      "default": false
+    }
+  }
+}

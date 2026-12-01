@@ -1,0 +1,51 @@
+{
+  "name": "commit-guard",
+  "version": "0.1.0",
+  "description": "Before Claude commits or opens a PR, scans the changes for secrets, personal information and config files, and the commit message or PR description for AI traces and needless length; asks you only when something is flagged",
+  "author": {
+    "name": "Aaron Medina",
+    "url": "https://github.com/aaronmedina-dev"
+  },
+  "homepage": "https://aaronmedina-dev.github.io/claude-things/",
+  "repository": "https://github.com/aaronmedina-dev/claude-things",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "enabled": {
+      "type": "boolean",
+      "title": "Check commits",
+      "description": "Scan every git commit Claude runs and ask before committing flagged content",
+      "default": true
+    },
+    "allowedEmailDomains": {
+      "type": "string",
+      "title": "Allowed email domains",
+      "description": "Comma-separated domains whose email addresses are not flagged, e.g. \"mycompany.com, example.org\". Example, test and noreply addresses are always allowed.",
+      "default": ""
+    },
+    "ignorePaths": {
+      "type": "string",
+      "title": "Paths to skip",
+      "description": "Comma-separated globs of files never scanned, e.g. \"fixtures/**, *.snap\"",
+      "default": ""
+    },
+    "checkMessages": {
+      "type": "boolean",
+      "title": "Check messages and PRs",
+      "description": "Check commit messages and gh pr create/edit titles and descriptions for AI mentions, AI attribution, em dashes and other AI-style traces, and length out of proportion to the change",
+      "default": true
+    },
+    "draftPrs": {
+      "type": "boolean",
+      "title": "Open PRs as drafts",
+      "description": "Add --draft to every gh pr create Claude runs that does not already have it; a gh pr create --draft=false is refused",
+      "default": true
+    },
+    "aiTopicRepos": {
+      "type": "string",
+      "title": "Repos where AI is the subject",
+      "description": "Comma-separated repo paths (~ allowed) where messages may mention Claude or AI by name, e.g. \"~/.claude\". AI attribution (co-author trailers, 'Generated with') is flagged everywhere.",
+      "default": "~/.claude"
+    }
+  }
+}

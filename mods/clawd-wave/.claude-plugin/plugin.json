@@ -1,0 +1,21 @@
+{
+  "name": "clawd-wave",
+  "version": "0.1.0",
+  "description": "An animated Clawd above the prompt: it waves hello when a session starts and wanders between tasks; /clawd-wave off restores the stock look",
+  "author": {
+    "name": "Aaron Medina",
+    "url": "https://github.com/aaronmedina-dev"
+  },
+  "homepage": "https://aaronmedina-dev.github.io/claude-things/",
+  "repository": "https://github.com/aaronmedina-dev/claude-things",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "name": {
+      "type": "string",
+      "title": "Your name",
+      "description": "The name Clawd greets you by, as in \"Hi Sam!\". Empty greets with \"Hi there!\"",
+      "default": ""
+    }
+  }
+}
