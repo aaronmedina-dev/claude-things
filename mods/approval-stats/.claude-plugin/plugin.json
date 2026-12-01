@@ -1,0 +1,21 @@
+{
+  "name": "approval-stats",
+  "version": "0.1.0",
+  "description": "Counts every permission prompt you answer by hand (approve or deny) and the seconds each one waited on you, across all sessions, charted per day, week or month",
+  "author": {
+    "name": "Aaron Medina",
+    "url": "https://github.com/aaronmedina-dev"
+  },
+  "homepage": "https://aaronmedina-dev.github.io/claude-things/",
+  "repository": "https://github.com/aaronmedina-dev/claude-things",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "openOnStart": {
+      "type": "boolean",
+      "title": "Open at session start",
+      "description": "Open the pane when a session starts; off, it opens only when you run /approval-stats",
+      "default": false
+    }
+  }
+}

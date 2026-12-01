@@ -1,0 +1,4 @@
+.DS_Store
+# API types: Claude Code regenerates these every time it loads a mod
+mods/*/.claude-plugin/types/
+*.log

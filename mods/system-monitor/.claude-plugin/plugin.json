@@ -1,0 +1,13 @@
+{
+  "name": "system-monitor",
+  "version": "0.1.0",
+  "description": "CPU, RAM and internet connectivity beside Clawd above the prompt; /system-monitor off hides it",
+  "author": {
+    "name": "Aaron Medina",
+    "url": "https://github.com/aaronmedina-dev"
+  },
+  "homepage": "https://aaronmedina-dev.github.io/claude-things/",
+  "repository": "https://github.com/aaronmedina-dev/claude-things",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

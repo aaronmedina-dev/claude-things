@@ -1,0 +1,42 @@
+{
+  "name": "rizz-progress",
+  "version": "0.1.0",
+  "description": "Progress bar above the prompt from the session's todos, tasks, workflows and agents, plus a /rizz-progress panel of every agent with model, context, cost and time",
+  "author": {
+    "name": "Aaron Medina",
+    "url": "https://github.com/aaronmedina-dev"
+  },
+  "homepage": "https://aaronmedina-dev.github.io/claude-things/",
+  "repository": "https://github.com/aaronmedina-dev/claude-things",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "costDisplay": {
+      "type": "string",
+      "title": "Cost display",
+      "description": "dollars: the session's cost; rateLimit: the account's 5-hour and 7-day rate-limit use (falls back to dollars off a subscription)",
+      "default": "dollars",
+      "options": [
+        "dollars",
+        "rateLimit"
+      ]
+    },
+    "alerts": {
+      "type": "string",
+      "title": "Alerts",
+      "description": "When a plan finishes or an agent fails. toast: a toast in Claude Code; notify: the toast plus a native notification through your notification channel; off: none",
+      "default": "toast",
+      "options": [
+        "toast",
+        "notify",
+        "off"
+      ]
+    },
+    "stepReports": {
+      "type": "boolean",
+      "title": "Ask agents to report steps",
+      "description": "Add one line to every subagent's prompt asking it to report its own steps to the panel; off, agents show their context fill instead",
+      "default": false
+    }
+  }
+}
