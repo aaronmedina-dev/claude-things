@@ -225,6 +225,36 @@ for (const surface of SURFACES) {
     expect(pane).not.toContain('Finished')
   })
 
+  // The engine lists an agent until some time after it ends. A row still at work for one it has stopped
+  // listing missed that end: seen as two rows running for 21 hours after a reload carried them over.
+  test(`${surface}: a row at work for an agent the engine has stopped listing moves to Finished`, async ($, on) => {
+    const { clock, listed } = await started($, on)
+    await spawn($, 'Lost its ending', 'general-purpose', { background: true })
+    listed.push({ id: 'Lost its ending', status: 'running' })
+    await clock.advance(3_000)
+    expect(await drawn($, surface)).toContain('Running · 1')
+    listed.pop()
+    // Missing for a moment is not yet missing: the engine may still be registering an agent.
+    await clock.advance(3_000)
+    expect(await drawn($, surface)).toContain('Running · 1')
+    await clock.advance(5_000)
+
+    const pane = await drawn($, surface)
+    expect(pane).toContain('Finished · 1')
+    expect(pane).toContain('0 live / 1')
+    expect(pane).not.toContain('Running')
+  })
+
+  test(`${surface}: a workflow's agent, which the engine never lists, stays at work`, async ($, on) => {
+    const { clock } = await started($, on)
+    await spawn($, 'review:bugs', 'general-purpose', { tool_use_id: 'wf-call', workflow: { runId: 'wf_1', agentIndex: 1 } })
+    await clock.advance(60_000)
+
+    const pane = await drawn($, surface)
+    expect(pane).toContain('Running · 1')
+    expect(pane).not.toContain('Finished')
+  })
+
   test(`${surface}: with no other agent at work, the one that left a shell running still waits, with no clock ticking`, async ($, on) => {
     const { clock, listed } = await started($, on)
     await spawn($, 'Hang a shell', 'general-purpose', { background: true })

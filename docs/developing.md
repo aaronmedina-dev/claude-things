@@ -42,7 +42,7 @@ variables start over.
 | `claude plugin validate mods/<name>` | Reads the manifest and the hooks module as the engine will, lists the hooks it registers, and reports what the engine would refuse |
 | `claude plugin validate .` | Validates the marketplace file and the manifest of every mod it lists |
 
-Every mod here has tests: 386 in total. Run them all:
+Every mod here has tests: 392 in total. Run them all:
 
 ```bash
 for mod in mods/*/; do claude plugin test "$mod" || break; done

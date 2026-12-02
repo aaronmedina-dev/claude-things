@@ -102,13 +102,47 @@ async function refreshWorkflow($: EngineInterface, at: number): Promise<void> {
 
 // Each watched agent's status as the engine now has it: waiting, idle, killed, parked on background work it
 // left behind, or resumed after it ended.
+// How many checks in a row, a second apart, a run at work must be missing from the engine's list before it
+// is taken as ended: long enough that an agent the engine is still registering is never caught.
+const UNLISTED_CHECKS = 5
+// For each run at work the engine does not list, how many checks in a row it has been missing.
+const unlistedChecks = new Map<string, number>()
+
+/*
+ * The runs still shown at work that the engine has stopped listing. It lists an agent from its start until
+ * some time after it ends, so one that stays missing has ended with its end unseen here: a turn that
+ * completed while the mod was reloading, or a row an earlier version left at work. A workflow's agents are
+ * never listed, so their absence says nothing.
+ */
+function unlistedRuns(runs: readonly AgentRun[], listed: ReadonlyMap<string, string>): Set<string> {
+  const gone = new Set<string>()
+  for (const run of runs) {
+    if (!isLive(run) || run.workflowRunId !== undefined || listed.has(run.id)) {
+      unlistedChecks.delete(run.id)
+      continue
+    }
+    const checks = (unlistedChecks.get(run.id) ?? 0) + 1
+    if (checks < UNLISTED_CHECKS) {
+      unlistedChecks.set(run.id, checks)
+      continue
+    }
+    unlistedChecks.delete(run.id)
+    gone.add(run.id)
+  }
+  return gone
+}
+
 async function reconcile($: EngineInterface, at: number): Promise<void> {
   const listed = new Map((await $.agent.list()).map(info => [info.id, info.status]))
+  const gone = unlistedRuns(await read($, agents), listed)
   await update($, agents, (list: AgentRun[]) =>
     list.map((run): AgentRun => {
       const engineStatus = listed.get(run.id)
-      // The engine drops an agent a while after it ends: a parked run it no longer lists waits on nothing.
-      if (engineStatus === undefined) return isParked(run) ? { ...run, status: 'done' } : run
+      if (engineStatus === undefined) {
+        // The engine drops an agent a while after it ends: a parked run it no longer lists waits on nothing.
+        if (isParked(run)) return { ...run, status: 'done' }
+        return gone.has(run.id) && isLive(run) ? { ...run, status: 'done', endedAt: run.endedAt ?? at } : run
+      }
       const status = listedStatusOf(run, engineStatus)
       if (status === run.status) return run
       const isEnded = (it: Pick<AgentRun, 'status'>) => !isLive(it) && !isParked(it)

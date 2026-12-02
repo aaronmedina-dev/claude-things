@@ -133,6 +133,9 @@ set to `notify`, each also goes to your notification channel (iTerm2, kitty, Gho
 - The panel's ↗ only works when you press it; Claude cannot open a transcript for you.
 - The 1-second clock ticks only while an agent runs or a plan is open. While an agent waits on
   background work, the mod still asks Claude Code for its status once a second, with no clock moving.
+- A row still shown at work for an agent Claude Code has stopped listing is moved to Finished after
+  five seconds. That covers an ending the mod did not see, such as one that happened while the mod
+  was reloading. A workflow's agents are never listed, so this does not apply to them.
 - The mod cannot see what an agent left running, only that Claude Code lists it as waiting after
   its turn ended, so the panel says background work, not which shell.
 - Under an organization MCP policy that blocks plugin tools (`allowedMcpServers (managed)`), the
@@ -142,7 +145,7 @@ set to `notify`, each also goes to your notification channel (iTerm2, kitty, Gho
   as plain text in a reply is not a plan to the mod.
 - Plans, agents and figures live in memory and reset with the session. Only the `/rizz-progress
   on|off` setting is kept, in the mod's store on this machine.
-- Tests: `claude plugin test mods/rizz-progress` (107 tests).
+- Tests: `claude plugin test mods/rizz-progress` (113 tests).
 
 ## Install
 
