@@ -44,6 +44,12 @@
       "version": "0.1.1"
     },
     {
+      "name": "junior-mode",
+      "source": "./mods/junior-mode",
+      "description": "/junior-mode on, off or 1 to 5: Claude explains, asks and writes documentation for a junior technical reader at the level you pick, for this session",
+      "version": "0.1.0"
+    },
+    {
       "name": "rizz-progress",
       "source": "./mods/rizz-progress",
       "description": "Progress bar above the prompt from the session's todos, tasks, workflows and agents, plus a /rizz-progress panel of every agent with model, context, cost and time",

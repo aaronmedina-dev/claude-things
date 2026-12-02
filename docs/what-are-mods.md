@@ -40,6 +40,7 @@ fails: a guard should refuse, not wave the command through.
 | A slash command answered at once, without a model call | A registered command and a `command.run` hook (`/idea`, `/sessions`) |
 | A check before a tool call runs | A `tool.call` hook that can refuse, rewrite or hold the call (commit-guard) |
 | A tool the model can call | A registered tool (the `progress` tool in rizz-progress) |
+| An instruction the model reads beside every prompt, and every agent's task | A `prompt.submit` hook that attaches context, and an `agent.spawn` hook that adds to the task (junior-mode) |
 | Work on a timer, files, child processes, a model call | The engine interface: `$.clock`, `$.fs`, `$.process`, `$.model` |
 | Settings the person can change | `userConfig` fields in the manifest, shown as rows in `/config` |
 

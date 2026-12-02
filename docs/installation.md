@@ -44,8 +44,8 @@ In the desktop app, where `/plugin` does not run: click **+** next to the prompt
 **Plugins**, **Add marketplace** with `aaronmedina-dev/claude-things`, then **Add plugin**.
 
 Replace `session-monitor` with any of: `approval-stats`, `assumption-review`, `clawd-wave`,
-`commit-guard`, `history`, `idea-jar`, `rizz-progress`, `runbook-progress`, `session-monitor`,
-`system-monitor`.
+`commit-guard`, `history`, `idea-jar`, `junior-mode`, `rizz-progress`, `runbook-progress`,
+`session-monitor`, `system-monitor`.
 
 To update and remove:
 

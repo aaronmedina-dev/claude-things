@@ -1,0 +1,28 @@
+{
+  "name": "junior-mode",
+  "version": "0.1.0",
+  "description": "/junior-mode on, off or 1 to 5: Claude explains, asks and writes documentation for a junior technical reader at the level you pick, for this session",
+  "author": {
+    "name": "Aaron Medina",
+    "url": "https://github.com/aaronmedina-dev"
+  },
+  "homepage": "https://aaronmedina-dev.github.io/claude-things/",
+  "repository": "https://github.com/aaronmedina-dev/claude-things",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "defaultLevel": {
+      "type": "string",
+      "title": "Default level",
+      "description": "The level /junior-mode on starts at when you have not picked one in this session: 1 is the least technical reader, 5 the most",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "default": "3"
+    }
+  }
+}

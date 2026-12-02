@@ -133,6 +133,19 @@ so. Run `/diff` to close that panel.
 
 For crabs in the panel, add: `Do steps 2 and 3 with two background agents.`
 
+### junior-mode
+
+| Type | You should see |
+| --- | --- |
+| `What is a webhook, and why does src/orders.js need one?` | A normal answer, for comparison |
+| `/junior-mode 1` | "Junior mode on at level 1 of 5 (new to tech)", and `junior mode 1 · new to tech` on the status line |
+| The same question again | Everyday words, a comparison, no acronyms |
+| `/junior-mode 5` | The status line changes to `junior mode 5 · strong junior` |
+| The same question again | Technical language, with no step skipped |
+| `/junior-mode off` | "Junior mode off." and the status line entry goes |
+
+To show documentation following the level, turn it on at level 2 and use: `Write docs/webhooks.md explaining how a webhook delivery reaches src/orders.js.`
+
 ## Saving the GIFs
 
 Save each as `docs/assets/gifs/<mod>.gif` in this repository (under 4 MB, at most 1200 pixels wide),
