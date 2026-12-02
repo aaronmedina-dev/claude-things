@@ -114,3 +114,51 @@ test('a phase is a green, blinking blue, red or empty yellow circle', () => {
   expect(phaseMark('running', 1000).isDim).toBe(true)
   expect(stepMark('done', 0).glyph).toBe('✓')
 })
+
+test('an umbrella runbook shows each runbook it covers as a phase, read from its own table alone', () => {
+  const umbrella = parseRunbook(
+    [
+      '# Release 2.4 runbook',
+      '',
+      '## Run status',
+      '',
+      'Current step: api.1. Progress: 2 of 5 steps done.',
+      '',
+      '| Step | What | Status | When | Notes |',
+      '| --- | --- | --- | --- | --- |',
+      '| db.1 | Snapshot the database | done | | |',
+      '| db.2 | Run the migration | done | | |',
+      '| api.1 | Roll out the API | in progress | | |',
+      '| api.2 | Smoke test the API | pending | | |',
+      '| web.1 | Deploy the storefront | pending | | |',
+      '',
+      '## Database migration',
+      '',
+      'Full steps: [database-runbook.md](runbooks/database-runbook.md)',
+      '',
+      '### db.1 Snapshot the database',
+      '### db.2 Run the migration',
+      '',
+      '## API rollout',
+      '',
+      'Full steps: [api-runbook.md](runbooks/api-runbook.md)',
+      '',
+      '### api.1 Roll out the API',
+      '### api.2 Smoke test the API',
+      '',
+      '## Storefront',
+      '',
+      'Full steps: [storefront-runbook.md](runbooks/storefront-runbook.md)',
+      '',
+      '### web.1 Deploy the storefront',
+    ].join('\n'),
+  )
+  expect(umbrella.title).toBe('Release 2.4')
+  expect(umbrella.phases.map(phase => `${phase.title}: ${phase.steps.join(',')}`)).toEqual([
+    'Database migration: 0,1',
+    'API rollout: 2,3',
+    'Storefront: 4',
+  ])
+  expect(umbrella.phases.map(phase => phaseState(umbrella, phase))).toEqual(['done', 'running', 'pending'])
+  expect(countsOf(umbrella.steps)).toEqual({ done: 2, total: 5, running: 1, trouble: 0 })
+})

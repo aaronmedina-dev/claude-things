@@ -41,3 +41,13 @@ machine. Tests: `claude plugin test mods/approval-stats` (7 tests).
 ```
 
 Other ways to install, and how to remove a mod, are in the [installation guide](../../docs/installation.md).
+
+## Try it
+
+A quick way to see it working once it is installed. In any session, type:
+
+```text
+/approval-stats demo
+```
+
+You should see: the pane with an orange "DEMO DATA" badge and made-up charts, so there is something to look at before your own counts build up. Click **Day**, **Week** and **Month** to change the span. Type the same command again to go back to your real counts.

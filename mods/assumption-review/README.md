@@ -63,3 +63,13 @@ Use it whenever silent guesses matter: scope, environment, file locations, defau
 ```
 
 Other ways to install, and how to remove a mod, are in the [installation guide](../../docs/installation.md).
+
+## Try it
+
+A quick way to see it working once it is installed. In a scratch folder (in a terminal, make it about 144 columns wide), ask for something that leaves choices open:
+
+```text
+Create orders.js with a formatTotal(order) function that returns the order's total as display text.
+```
+
+You should see: claude writes the file. A moment after it finishes, the Assumptions pane opens with what it assumed, such as the currency and the number format. Click **Wrong** on one and type the correction (`Prices are in Australian dollars`), then **Rest correct** and **Submit and rerun**: Claude redoes the work with your correction.

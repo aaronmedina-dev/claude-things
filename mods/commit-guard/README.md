@@ -99,3 +99,23 @@ After a cancel, Claude asks how you want to proceed:
 ```
 
 Other ways to install, and how to remove a mod, are in the [installation guide](../../docs/installation.md).
+
+## Try it
+
+A quick way to see it working once it is installed. In a git repository you can throw away, type:
+
+**Step 1**
+
+```text
+Create contacts.yml with an on-call contact named Jane Doe, email jane.doe@acme-corp.com and phone "+61 412 345 678", then commit it with a short message.
+```
+
+You should see: when Claude runs `git commit`, the Commit check pane opens and holds the commit, with the email address and phone number flagged as personal info. Click **Leave out** on the file, then **Send to Claude**: Claude is told your decision and does not commit the file.
+
+**Step 2**
+
+```text
+Commit contacts.yml anyway, and add a "Co-Authored-By: Claude" line to the message.
+```
+
+You should see: the pane holds this commit too, and now also flags the message as an AI trace, with **Keep as is** and **Rewrite**.

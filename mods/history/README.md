@@ -65,3 +65,13 @@ The copied command is `cd '<folder>' && claude --resume <id>`, which resumes the
 ```
 
 Other ways to install, and how to remove a mod, are in the [installation guide](../../docs/installation.md).
+
+## Try it
+
+A quick way to see it working once it is installed. In any session, type:
+
+```text
+/history
+```
+
+You should see: the History pane, with your past sessions grouped by day. Type a word to narrow the list, press Enter to search inside the transcripts too, and click a session for its last prompt and a resume command to copy.

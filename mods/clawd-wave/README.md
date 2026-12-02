@@ -45,3 +45,13 @@ Tests: `claude plugin test mods/clawd-wave` (18 tests).
 ```
 
 Other ways to install, and how to remove a mod, are in the [installation guide](../../docs/installation.md).
+
+## Try it
+
+A quick way to see it working once it is installed. Start a new session: Clawd waves and says hello above the prompt. To see it again, type:
+
+```text
+/clawd-wave
+```
+
+You should see: the greeting replays. Leave it for 15 seconds or so and Clawd walks, hops, slides and teleports by itself.

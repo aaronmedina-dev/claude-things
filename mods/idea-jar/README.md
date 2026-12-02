@@ -39,3 +39,23 @@ show up within 3 seconds. Tests: `claude plugin test mods/idea-jar` (10 tests).
 ```
 
 Other ways to install, and how to remove a mod, are in the [installation guide](../../docs/installation.md).
+
+## Try it
+
+A quick way to see it working once it is installed. In any session, type:
+
+**Step 1**
+
+```text
+/idea Dark mode for the dashboard | Follow the system setting, remember the choice per user.
+```
+
+You should see: "Into the jar". The part before the bar is the title and the part after it is the details.
+
+**Step 2**
+
+```text
+/idea
+```
+
+You should see: the Idea jar pane with your idea in it. Click the idea, then **Done**, and it moves out of the list. Open another session and type `/idea` there: it is the same jar. Trash the demo idea when you are finished.
