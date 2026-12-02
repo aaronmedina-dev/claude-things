@@ -26,7 +26,7 @@ REPO_SLUG="aaronmedina-dev/claude-things"
 REPO_URL="https://github.com/${REPO_SLUG}.git"
 MARKETPLACE="claude-things"
 # Install order is load order: system-monitor goes before clawd-wave so its panel sits beside Clawd.
-ALL_MODS="session-monitor history assumption-review commit-guard idea-jar approval-stats system-monitor clawd-wave runbook-progress rizz-progress"
+ALL_MODS="session-monitor history assumption-review commit-guard idea-jar approval-stats system-monitor clawd-wave runbook-progress rizz-progress junior-mode"
 
 METHOD="plugin"
 ACTION="install"

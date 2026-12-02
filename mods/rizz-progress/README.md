@@ -154,3 +154,13 @@ set to `notify`, each also goes to your notification channel (iTerm2, kitty, Gho
 ```
 
 Other ways to install, and how to remove a mod, are in the [installation guide](../../docs/installation.md).
+
+## Try it
+
+A quick way to see it working once it is installed. In a scratch folder, type:
+
+```text
+Use the progress tool to lay out a plan titled "Build a to-do page" with four steps: write todo-demo/index.html, write todo-demo/style.css, write todo-demo/app.js, write todo-demo/README.md. Then carry the plan out one step at a time, updating the plan as you go. Do steps 2 and 3 with two background agents.
+```
+
+You should see: a bar above the prompt and the Progress panel with the plan, ticking from 0 of 4 to done with cost and time, and a crab for each background agent while it works.

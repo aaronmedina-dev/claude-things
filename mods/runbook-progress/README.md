@@ -54,6 +54,54 @@ Its look is rizz-progress's: the same colours and marks, and the hard-hat crab (
 | `/runbook-progress <runbook>.md` | Follows that runbook and opens the pane |
 | `/runbook-progress stop` | Stops following, closes the pane and forgets it for this session |
 
+**A trick: several runbooks in one pane**
+
+The pane follows one file, but that file can be an umbrella over several runbooks. Give the umbrella its own Run status table with a row for every step you want to see, and a `##` section for each runbook it covers, with a `###` heading for each of that runbook's steps. The pane then shows each runbook as a phase with its own `done/total`, and one bar for the whole job.
+
+```markdown
+# Release 2.4 runbook
+
+## Run status
+
+Current step: api.1. Progress: 2 of 5 steps done.
+
+| Step | What | Status | When | Notes |
+| --- | --- | --- | --- | --- |
+| db.1 | Snapshot the database | done | | |
+| db.2 | Run the migration | done | | |
+| api.1 | Roll out the API | in progress | | |
+| api.2 | Smoke test the API | pending | | |
+| web.1 | Deploy the storefront | pending | | |
+
+## Database migration
+
+Full steps: [database-runbook.md](runbooks/database-runbook.md)
+
+### db.1 Snapshot the database
+### db.2 Run the migration
+
+## API rollout
+
+Full steps: [api-runbook.md](runbooks/api-runbook.md)
+
+### api.1 Roll out the API
+### api.2 Smoke test the API
+
+## Storefront
+
+Full steps: [storefront-runbook.md](runbooks/storefront-runbook.md)
+
+### web.1 Deploy the storefront
+```
+
+Follow it with `/runbook-progress release-runbook.md`, or run it through `/runbook`. The pane shows three phases (Database migration 2/2, API rollout 0/2 with a step under way, Storefront 0/1) and 2 of 5 for the run.
+
+- Everything the pane shows comes from the umbrella file. It does not open the runbooks the umbrella links to, so a link alone adds nothing: a step is shown only when it has a row in the umbrella's table.
+- Statuses are read from the umbrella's table too. Update a step there as the work moves; a status changed only in a linked runbook is not seen.
+- Step ids must be different across the runbooks, so give each runbook a prefix (`db.1`, `api.1`).
+- For a shorter pane, use one row for each runbook in place of one for each step.
+- A click on a step opens the umbrella at that step's heading, so put the link to the full runbook under it.
+
 **Good to know**
 
 - The pane only reads the runbook; it never writes it. Statuses come from the table alone, and the
@@ -70,7 +118,7 @@ Its look is rizz-progress's: the same colours and marks, and the hard-hat crab (
   step leaves `in progress`.
 - On a host whose UI has no `Progress` element (older Claude Code builds), the bars are drawn in
   text instead.
-- Tests: `claude plugin test mods/runbook-progress` (18 tests).
+- Tests: `claude plugin test mods/runbook-progress` (19 tests).
 
 ## Install
 
@@ -79,3 +127,31 @@ Its look is rizz-progress's: the same colours and marks, and the hard-hat crab (
 ```
 
 Other ways to install, and how to remove a mod, are in the [installation guide](../../docs/installation.md).
+
+## Try it
+
+A quick way to see it working once it is installed. In a scratch folder, have Claude write a small runbook, then follow it:
+
+**Step 1**
+
+```text
+Create demo-runbook.md. Title: "Deploy shop-api v2.4 runbook". Add a "## Run status" section holding the line "Current step: 0.1. Progress: 0 of 5 steps done." and a table with columns Step, What, Status, When, Notes and these rows, all with Status pending: 0.1 Check tools and access; 1.1 Snapshot the database; 1.2 Run the migration; 1.3 Roll out the API; 2.1 Clean up. Then add "## Phase 0: Prepare", "## Phase 1: Deploy" and "## Phase 2: Close out" sections, each with a "### <step id> <step name>" heading and one sentence for each of its steps.
+```
+
+You should see: a runbook file with a status table of five pending steps.
+
+**Step 2**
+
+```text
+/runbook-progress demo-runbook.md
+```
+
+You should see: the Runbook pane: three phases and five pending steps.
+
+**Step 3**
+
+```text
+In demo-runbook.md, set step 0.1 to done and step 1.1 to in progress, and update the Current step line to match.
+```
+
+You should see: the pane follows the file: 0.1 is ticked, 1.1 shows as under way with a moving bar, and the run's own bar grows. `/runbook-progress stop` closes the pane.

@@ -348,3 +348,13 @@ surface draws the tab row when several are open.
 ```
 
 Other ways to install, and how to remove a mod, are in the [installation guide](../../docs/installation.md).
+
+## Try it
+
+A quick way to see it working once it is installed. Open two or three Claude Code sessions and give one of them something to do. Then, in any of them, type:
+
+```text
+/sessions
+```
+
+You should see: the Sessions pane, with every running session grouped by repository and marked as needing you, working or done. Click the arrow beside a session for its folder and model, then **View transcript** to watch it live in a tab of its own.

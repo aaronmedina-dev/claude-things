@@ -65,3 +65,13 @@ open keep showing or hiding it until they restart.
 ```
 
 Other ways to install, and how to remove a mod, are in the [installation guide](../../docs/installation.md).
+
+## Try it
+
+A quick way to see it working once it is installed. Start a new session and look above the prompt: CPU, RAM and NET are there without typing anything, and the readings change every 5 seconds. Then type:
+
+```text
+/system-monitor off
+```
+
+You should see: the panel goes. `/system-monitor on` brings it back.

@@ -1,7 +1,8 @@
 # claude-things
 
 Things I built for [Claude Code](https://claude.com/claude-code). For now that means **mods**: small
-plugins that add panes, status rows, slash commands and safety checks to Claude Code itself.
+plugins that add panes, status rows, slash commands and safety checks to Claude Code itself, or change
+how Claude writes to you.
 
 Documentation with screenshots: **[aaronmedina-dev.github.io/claude-things](https://aaronmedina-dev.github.io/claude-things/)**
 
@@ -38,6 +39,7 @@ The longer version, with classic hooks in the comparison and how to choose betwe
 | [clawd-wave](mods/clawd-wave/README.md) | An animated Clawd above the prompt | `/clawd-wave [on\|off]` | Yes, at session start |
 | [runbook-progress](mods/runbook-progress/README.md) | A pane following the status table of the runbook `/runbook` works through: phases, steps and bars on the steps under way | `/runbook-progress [runbook.md\|stop]` | Yes, when a runbook starts or resumes |
 | [rizz-progress](mods/rizz-progress/README.md) | A progress bar above the prompt for the session's plan, and a panel of every agent with its model, context, cost and time | `/rizz-progress [on\|off]` | Bar while there is a plan; panel when a plan or a workflow starts |
+| [junior-mode](mods/junior-mode/README.md) | Claude explains, asks and writes documentation for a junior technical reader, at a level from 1 to 5 | `/junior-mode [on\|off\|1-5]` | No pane; off until you turn it on in a session |
 
 Each mod's README has its demo, screenshots, controls, settings and limits.
 
