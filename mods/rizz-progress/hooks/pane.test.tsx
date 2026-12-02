@@ -9,12 +9,20 @@ const PANE = {
   requestId: 'rizz-progress',
   props: { title: 'Progress', isFocused: false, bodyColumns: 80, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} },
 } as const
+const BAND = {
+  plugin: 'rizz-progress',
+  component: 'AbovePrompt',
+  props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 100, scroll: { offset: 0, bodyRows: 10 }, view: {} },
+} as const
 const SURFACES = ['terminal', 'desktop', 'vscode'] as const
 
 // The engine beneath the plugin: tools answer, agents start under their description, panes open and close.
 function engine(on: On, { viewDeny }: { viewDeny?: string } = {}) {
   const store = new Map<string, unknown>()
-  const state = { open: [] as string[], viewed: [] as string[], store }
+  // What `$.agent.list()` answers: a test pushes each agent as the engine would list it, and drops it again.
+  const listed: { id: string; status: string }[] = []
+  const state = { open: [] as string[], viewed: [] as string[], store, listed, clock: mock.clock(on, { now: Date.parse('2026-11-16T00:00:00Z') }) }
+  on('agent.list', () => ({ value: listed }) as never)
   on('store.get', (_$, e) => ({ value: store.get((e as { key: string }).key) }) as never)
   on('store.set', (_$, e) => {
     const { key, value } = e as { key: string; value: unknown }
@@ -39,7 +47,6 @@ function engine(on: On, { viewDeny }: { viewDeny?: string } = {}) {
   })
   on('command.register', () => ({ value: { command: 'rizz-progress' } }) as never)
   on('turn.complete', () => ({ text: '' }))
-  mock.clock(on, { now: Date.parse('2026-11-16T00:00:00Z') })
   return state
 }
 
@@ -58,6 +65,22 @@ const settle = () => new Promise(resolve => (globalThis as unknown as { setTimeo
 
 const spawn = ($: Engine, description: string, subagentType: string, more: Record<string, unknown> = {}) =>
   $.agent.spawn({ prompt: 'p', description, subagentType, ...more } as never)
+
+const endTurn = ($: Engine, agentId: string, reason = 'answer') =>
+  ($.turn.complete as (e: unknown) => Promise<unknown>)({ agentId, reason, answer: '', durationMs: 1, isAborted: false, turnId: 't' })
+
+// A session whose one-second clock is running, which is what reads the engine's list.
+async function started($: Engine, on: On) {
+  const state = engine(on)
+  on('session.start', (_$, e) => ({ cwd: e.cwd }))
+  // The engine's own drawing above the prompt: all that is left there when the bar steps aside.
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+    return <Text>engine</Text>
+  })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true } as never)
+  return state
+}
 
 test('/rizz-progress opens the panel, then closes it', async ($, on) => {
   const state = engine(on)
@@ -178,6 +201,131 @@ for (const surface of SURFACES) {
     await ui.press({ key: 'view-Scan' })
     await ui.unmount()
     expect(state.viewed).toEqual(['Scan'])
+  })
+
+  // Seen live: an agent answers and reports back while a shell it started in the background still runs. The
+  // engine then lists it as `waiting` for as long as that shell lives, hours for one that never returns.
+  test(`${surface}: an agent that left a shell running is not Running, and its clock stops where its turn ended`, async ($, on) => {
+    const { clock, listed } = await started($, on)
+    await spawn($, 'Hang a shell', 'general-purpose', { background: true })
+    await spawn($, 'Slow worker', 'general-purpose', { background: true })
+    listed.push({ id: 'Hang a shell', status: 'running' }, { id: 'Slow worker', status: 'running' })
+    await clock.advance(5_000)
+    await endTurn($, 'Hang a shell')
+    listed[0]!.status = 'waiting'
+    await clock.advance(10 * 60_000)
+
+    const pane = await drawn($, surface)
+    expect(pane).toContain('Running · 1')
+    expect(pane).toContain('Waiting on background work · 1')
+    expect(pane).toContain('1 live / 2')
+    // Five seconds of work, however long the shell goes on; the agent still at work counts on.
+    expect(pane).toContain('· 0:05')
+    expect(pane).toContain('· 10:05')
+    expect(pane).not.toContain('Finished')
+  })
+
+  // The engine lists an agent until some time after it ends. A row still at work for one it has stopped
+  // listing missed that end: seen as two rows running for 21 hours after a reload carried them over.
+  test(`${surface}: a row at work for an agent the engine has stopped listing moves to Finished`, async ($, on) => {
+    const { clock, listed } = await started($, on)
+    await spawn($, 'Lost its ending', 'general-purpose', { background: true })
+    listed.push({ id: 'Lost its ending', status: 'running' })
+    await clock.advance(3_000)
+    expect(await drawn($, surface)).toContain('Running · 1')
+    listed.pop()
+    // Missing for a moment is not yet missing: the engine may still be registering an agent.
+    await clock.advance(3_000)
+    expect(await drawn($, surface)).toContain('Running · 1')
+    await clock.advance(5_000)
+
+    const pane = await drawn($, surface)
+    expect(pane).toContain('Finished · 1')
+    expect(pane).toContain('0 live / 1')
+    expect(pane).not.toContain('Running')
+  })
+
+  test(`${surface}: a workflow's agent, which the engine never lists, stays at work`, async ($, on) => {
+    const { clock } = await started($, on)
+    await spawn($, 'review:bugs', 'general-purpose', { tool_use_id: 'wf-call', workflow: { runId: 'wf_1', agentIndex: 1 } })
+    await clock.advance(60_000)
+
+    const pane = await drawn($, surface)
+    expect(pane).toContain('Running · 1')
+    expect(pane).not.toContain('Finished')
+  })
+
+  test(`${surface}: with no other agent at work, the one that left a shell running still waits, with no clock ticking`, async ($, on) => {
+    const { clock, listed } = await started($, on)
+    await spawn($, 'Hang a shell', 'general-purpose', { background: true })
+    listed.push({ id: 'Hang a shell', status: 'running' })
+    await clock.advance(5_000)
+    await endTurn($, 'Hang a shell')
+    listed[0]!.status = 'waiting'
+    await clock.advance(10 * 60_000)
+
+    const pane = await drawn($, surface)
+    expect(pane).toContain('Waiting on background work · 1')
+    expect(pane).toContain('0 live / 1')
+    expect(pane).toContain('· 0:05')
+    expect(pane).not.toContain('Running')
+    expect(pane).not.toContain('Finished')
+    // Nothing is at work: the bar above the prompt does not stay up as activity.
+    const band = await $.ui.mount({ ...BAND, surface } as never)
+    expect(await band.find({ key: 'rizz-dismiss' })).toBeUndefined()
+    await band.unmount()
+  })
+
+  test(`${surface}: a waiting agent the engine resumes runs again, then finishes`, async ($, on) => {
+    const { clock, listed } = await started($, on)
+    await spawn($, 'Hang a shell', 'general-purpose', { background: true })
+    listed.push({ id: 'Hang a shell', status: 'running' })
+    await clock.advance(5_000)
+    await endTurn($, 'Hang a shell')
+    listed[0]!.status = 'waiting'
+    await clock.advance(60_000)
+    expect(await drawn($, surface)).toContain('Waiting on background work · 1')
+
+    // The shell ended: the engine starts the agent again under its id, for a turn on what the shell said.
+    await spawn($, 'Hang a shell', 'general-purpose', { background: true, resume: { agentId: 'Hang a shell' } })
+    listed[0]!.status = 'running'
+    await clock.advance(3_000)
+    const resumed = await drawn($, surface)
+    expect(resumed).toContain('Running · 1')
+    expect(resumed).not.toContain('Waiting on background work')
+    expect(resumed).toContain('· 1:08')
+
+    await endTurn($, 'Hang a shell')
+    listed[0]!.status = 'completed'
+    await clock.advance(60_000)
+    const finished = await drawn($, surface)
+    expect(finished).toContain('Finished · 1')
+    expect(finished).not.toContain('Running')
+    expect(finished).not.toContain('Waiting on background work')
+    expect(finished).toContain('· 1:08')
+  })
+
+  test(`${surface}: a waiting agent that is stopped, or that the engine no longer lists, is finished`, async ($, on) => {
+    const { clock, listed } = await started($, on)
+    await spawn($, 'Hang a shell', 'general-purpose', { background: true })
+    await spawn($, 'Leave a monitor', 'general-purpose', { background: true })
+    listed.push({ id: 'Hang a shell', status: 'running' }, { id: 'Leave a monitor', status: 'running' })
+    await clock.advance(5_000)
+    await endTurn($, 'Hang a shell')
+    await endTurn($, 'Leave a monitor')
+    for (const info of listed) info.status = 'waiting'
+    await clock.advance(60_000)
+    expect(await drawn($, surface)).toContain('Waiting on background work · 2')
+
+    // No event says either: a stopped agent raises no turn's end, and the engine drops an ended one in time.
+    listed[0]!.status = 'killed'
+    listed.pop()
+    await clock.advance(60_000)
+    const pane = await drawn($, surface)
+    expect(pane).toContain('Finished · 2')
+    expect(pane).toContain('stopped')
+    expect(pane).not.toContain('Waiting on background work')
+    expect(pane).not.toContain('Running')
   })
 
   test(`${surface}: a subagent sits under the agent that started it`, async ($, on) => {

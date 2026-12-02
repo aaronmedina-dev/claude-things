@@ -42,7 +42,7 @@ variables start over.
 | `claude plugin validate mods/<name>` | Reads the manifest and the hooks module as the engine will, lists the hooks it registers, and reports what the engine would refuse |
 | `claude plugin validate .` | Validates the marketplace file and the manifest of every mod it lists |
 
-Every mod here has tests: 373 in total. Run them all:
+Every mod here has tests: 392 in total. Run them all:
 
 ```bash
 for mod in mods/*/; do claude plugin test "$mod" || break; done
@@ -53,6 +53,8 @@ for mod in mods/*/; do claude plugin test "$mod" || break; done
 Run `claude --debug`. A hook that fails is skipped, and the debug log has a line for every hook the
 engine skipped or refused, with the reason. While a mod runs from a watched folder, the transcript
 also shows one dim line naming the mod, the event and the reason.
+
+To record a demo of a mod, [recording-demos.md](recording-demos.md) has what to type for each one.
 
 ## Add a mod to this repository
 

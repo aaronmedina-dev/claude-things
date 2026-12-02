@@ -83,7 +83,7 @@ export function meterSvg(W: number, ratio: number, color: string): string {
 
 export const MARK = 14
 
-// A status as a small mark: a pulsing dot while live, a tick, a cross, a square for stopped.
+// A status as a small mark: a pulsing dot while live, a tick, a cross, a square for stopped, two bars for parked.
 export function markSvg(status: string, color: string): string {
   const c = MARK / 2
   const body =
@@ -97,7 +97,9 @@ export function markSvg(status: string, color: string): string {
             ? `<rect x="${c - 4}" y="${c - 4}" width="8" height="8" rx="1.5" fill="${MUTED}"/>`
             : status === 'waiting'
               ? `<circle cx="${c}" cy="${c}" r="4.5" fill="none" stroke="${color}" stroke-width="1.4"/><path d="M${c} ${c - 4.5}a4.5 4.5 0 0 1 0 9z" fill="${color}"/>`
-              : `<circle cx="${c}" cy="${c}" r="5" fill="none" stroke="${MUTED}" stroke-width="1.4"/>`
+              : status === 'parked'
+                ? `<rect x="${c - 4}" y="${c - 4}" width="3" height="8" rx="1" fill="${MUTED}"/><rect x="${c + 1}" y="${c - 4}" width="3" height="8" rx="1" fill="${MUTED}"/>`
+                : `<circle cx="${c}" cy="${c}" r="5" fill="none" stroke="${MUTED}" stroke-width="1.4"/>`
   return svg(MARK, MARK, body)
 }
 

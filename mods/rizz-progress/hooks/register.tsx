@@ -23,7 +23,10 @@ import {
   fmtTokens,
   isBandShown,
   isLive,
+  isParked,
+  isWatched,
   itemRun,
+  listedStatusOf,
   modeOf,
   modelName,
   moneyText,
@@ -39,7 +42,6 @@ import {
   planFromTodos,
   planState,
   planFromWorkflow,
-  runStatusOf,
   startWorkflow,
   taskNumberOf,
   upsertRun,
@@ -98,15 +100,55 @@ async function refreshWorkflow($: EngineInterface, at: number): Promise<void> {
   await setPlans($, p => (p.workflow ? { ...p, workflow: planFromWorkflow(p.workflow, runs, at) } : p))
 }
 
-// Each running agent's status as the engine now has it: waiting, idle, killed, or resumed after it ended.
+// Each watched agent's status as the engine now has it: waiting, idle, killed, parked on background work it
+// left behind, or resumed after it ended.
+// How many checks in a row, a second apart, a run at work must be missing from the engine's list before it
+// is taken as ended: long enough that an agent the engine is still registering is never caught.
+const UNLISTED_CHECKS = 5
+// For each run at work the engine does not list, how many checks in a row it has been missing.
+const unlistedChecks = new Map<string, number>()
+
+/*
+ * The runs still shown at work that the engine has stopped listing. It lists an agent from its start until
+ * some time after it ends, so one that stays missing has ended with its end unseen here: a turn that
+ * completed while the mod was reloading, or a row an earlier version left at work. A workflow's agents are
+ * never listed, so their absence says nothing.
+ */
+function unlistedRuns(runs: readonly AgentRun[], listed: ReadonlyMap<string, string>): Set<string> {
+  const gone = new Set<string>()
+  for (const run of runs) {
+    if (!isLive(run) || run.workflowRunId !== undefined || listed.has(run.id)) {
+      unlistedChecks.delete(run.id)
+      continue
+    }
+    const checks = (unlistedChecks.get(run.id) ?? 0) + 1
+    if (checks < UNLISTED_CHECKS) {
+      unlistedChecks.set(run.id, checks)
+      continue
+    }
+    unlistedChecks.delete(run.id)
+    gone.add(run.id)
+  }
+  return gone
+}
+
 async function reconcile($: EngineInterface, at: number): Promise<void> {
-  const listed = new Map((await $.agent.list()).map(info => [info.id, runStatusOf(info.status)]))
+  const listed = new Map((await $.agent.list()).map(info => [info.id, info.status]))
+  const gone = unlistedRuns(await read($, agents), listed)
   await update($, agents, (list: AgentRun[]) =>
-    list.map(run => {
-      const status = listed.get(run.id)
-      if (status === undefined || status === run.status) return run
+    list.map((run): AgentRun => {
+      const engineStatus = listed.get(run.id)
+      if (engineStatus === undefined) {
+        // The engine drops an agent a while after it ends: a parked run it no longer lists waits on nothing.
+        if (isParked(run)) return { ...run, status: 'done' }
+        return gone.has(run.id) && isLive(run) ? { ...run, status: 'done', endedAt: run.endedAt ?? at } : run
+      }
+      const status = listedStatusOf(run, engineStatus)
+      if (status === run.status) return run
+      const isEnded = (it: Pick<AgentRun, 'status'>) => !isLive(it) && !isParked(it)
       // A run that ended and is listed as ended keeps its own ending (turn.complete's reason is fuller).
-      if (!isLive(run) && !isLive({ status })) return run
+      if (isEnded(run) && isEnded({ status })) return run
+      // A parked run's clock stays where its turn ended: the shell it waits on is not its work.
       return { ...run, status, ...(isLive({ status }) ? { endedAt: undefined } : { endedAt: run.endedAt ?? at }) }
     }),
   )
@@ -235,16 +277,19 @@ export const register: Register = (on, options) => {
     // Not awaited: an unasked pane may wait for room to seat.
     if (isNewSession && (await $.store.get(OPEN_ON_START)) === true) void openPane($).catch(() => undefined)
 
-    // Clocks tick and statuses are checked only while something runs or a plan is open.
+    // Clocks tick only while something runs or a plan is open. Statuses are checked for as long as the
+    // engine's list can change a row (isWatched), which a parked agent's can with no clock to tick for it.
     $.clock.every(1000, () => {
       void (async () => {
         const list = await read($, agents)
         const p = await read($, plans)
         const shown = activePlan(p)
-        if (!list.some(isLive) && !(shown && !shown.isFinished) && !(p.workflow && !p.workflow.isFinished)) return
         const tick = await $.clock.now()
-        await update($, now, () => tick)
-        if (list.some(isLive)) await reconcile($, tick)
+        const isTicking = list.some(isLive) || (shown && !shown.isFinished) || (p.workflow && !p.workflow.isFinished)
+        const isChecked = list.some(run => isWatched(run, tick))
+        if (!isTicking && !isChecked) return
+        if (isTicking) await update($, now, () => tick)
+        if (isChecked) await reconcile($, tick)
         await refreshWorkflow($, tick)
       })()
     })
@@ -556,7 +601,9 @@ export const register: Register = (on, options) => {
 
     // Newest first; a subagent under the agent that started it.
     const live = treeOrder(list.filter(isLive).reverse())
-    const ended = treeOrder(list.filter(run => !isLive(run)).reverse())
+    // Its turn is over, and a shell or other background work it left behind may yet wake it: neither list is true of it.
+    const parked = treeOrder(list.filter(isParked).reverse())
+    const ended = treeOrder(list.filter(run => !isLive(run) && !isParked(run)).reverse())
     const eta = p ? etaOf(p, at) : undefined
     const money = moneyText(costDisplay, u, list)
     const tiles = [
@@ -740,6 +787,8 @@ export const register: Register = (on, options) => {
           )}
           {live.length > 0 && <Text dimColor>Running · {live.length}</Text>}
           {live.map(runRow)}
+          {parked.length > 0 && <Text dimColor>Waiting on background work · {parked.length}</Text>}
+          {parked.map(runRow)}
           {ended.length > 0 && toggleDone}
           {!pnl.isDoneCollapsed && ended.map(runRow)}
           {isEmpty && <Text dimColor>No plan or agents yet.</Text>}
@@ -813,6 +862,8 @@ export const register: Register = (on, options) => {
           )}
           {live.length > 0 && <Text dimColor>Running · {live.length}</Text>}
           {live.map(agentText)}
+          {parked.length > 0 && <Text dimColor>Waiting on background work · {parked.length}</Text>}
+          {parked.map(agentText)}
           {ended.length > 0 && toggleDone}
           {!pnl.isDoneCollapsed && ended.map(agentText)}
           {isEmpty && <Text dimColor>No plan or agents yet.</Text>}

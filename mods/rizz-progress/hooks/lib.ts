@@ -222,6 +222,18 @@ export function modeOf(p: Plan | undefined, agents: readonly AgentRun[]): Mode {
 
 export const isLive = (run: Pick<AgentRun, 'status'>): boolean => run.status === 'running' || run.status === 'waiting'
 
+// Not at work, and not finished either: the end of the background work it left behind wakes it.
+export const isParked = (run: Pick<AgentRun, 'status'>): boolean => run.status === 'parked'
+
+// How long after a run's turn ends the engine's list is still read for it: the engine lists an agent that
+// left background work behind as `waiting` only once that turn is over.
+export const SETTLE_MS = 5_000
+
+// Whether the engine's list can still change what the run shows. A parked run is watched for as long as it
+// is parked: stopped, it leaves the list with no event.
+export const isWatched = (run: Pick<AgentRun, 'status' | 'endedAt'>, now: number): boolean =>
+  isLive(run) || isParked(run) || (run.endedAt !== undefined && now - run.endedAt < SETTLE_MS)
+
 // The plan item an agent works on, when its description starts with the item's number (`3: Wire the CLI`).
 export function taskNumberOf(description: string): number | undefined {
   const n = Number(/^\s*#?(\d{1,3})\s*[.:)\]-]\s/.exec(`${description} `)?.[1])
@@ -236,6 +248,12 @@ export function runStatusOf(status: string): RunStatus {
   if (status === 'waiting' || status === 'idle') return 'waiting'
   return 'running'
 }
+
+// The status a run takes from the engine's list. After a run's turn has ended, the engine's `waiting` is on
+// background work the agent owns (a shell that never returned keeps it there for hours): parked, where the
+// same word during a turn is an agent held at work.
+export const listedStatusOf = (run: Pick<AgentRun, 'status'>, status: string): RunStatus =>
+  status === 'waiting' && !isLive(run) ? 'parked' : runStatusOf(status)
 
 // The costume by the agent type's own name (a plugin's `plugin:name` by `name`), first match wins.
 const COSTUME_RULES: readonly [RegExp, Costume][] = [
@@ -481,6 +499,7 @@ export function modelName(id: string): string {
 export const STATUS_GLYPH: Record<RunStatus | ItemStatus, string> = {
   running: '●',
   waiting: '◔',
+  parked: '‖',
   done: '✓',
   failed: '✗',
   stopped: '■',
