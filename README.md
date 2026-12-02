@@ -86,7 +86,7 @@ install.sh                        installs every mod, or the ones you name
 mods/<name>/                      one folder per mod: manifest, hooks, tests, README
 skills/runbook/                   the skill runbook-progress pairs with
 scripts/require-draft-pr.sh       an optional classic hook: every PR Claude opens is a draft
-docs/                             what mods are, installation, how a mod is built, screenshots
+docs/                             what mods are, installation, making your own mod, screenshots
 ```
 
 ## A note on trust
