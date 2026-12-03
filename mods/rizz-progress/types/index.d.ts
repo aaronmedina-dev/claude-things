@@ -99,6 +99,8 @@ declare module 'claude-code' {
       panel: Panel
       sessionStartedAt: number
       now: number
+      /** True from the start of a main-loop turn to its end: the main session is working. */
+      isMainWorking: boolean
     }
   }
 }

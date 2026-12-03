@@ -1,6 +1,6 @@
 # assumption-review
 
-[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.1
+[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.2.0
 
 When Claude finishes a task, this mod asks a copy of the session (with the full context) to list up
 to 8 assumptions it made that you did not state, and that would have changed the work. If there are
@@ -18,12 +18,12 @@ Use it whenever silent guesses matter: scope, environment, file locations, defau
 
 **How to use it**
 
-- Wait for the pane after a task, or run `/assumptions` to open it.
+- Wait for the pane after a task, or run `/assumption-review` to open it.
 - After a task that changed files, Claude Code's own diff panel (headed `1 file changed`, toggled
   with `/diff`) may be in the pane's place. While it is open the review waits out of sight behind
   it, because a mod cannot move a pane in front of that panel. A toast tells you so instead:
   `2 assumptions to review, but not on screen. If the "files changed" panel is in the way, run /diff.`
-  Run `/diff`, or click the panel's `✕`, and the review is there. `/assumptions` says the same when
+  Run `/diff`, or click the panel's `✕`, and the review is there. `/assumption-review` says the same when
   the pane did not come to the front, and plain `2 assumptions to review.` when it did.
 - Press **All correct** (**a**) to confirm everything. Once anything is marked Wrong, the button
   becomes **Rest correct**, and it never changes an item marked Wrong. It shows while anything is
@@ -35,16 +35,15 @@ Use it whenever silent guesses matter: scope, environment, file locations, defau
   confirm all, rerun with your corrections, or first ask you about items marked Wrong without one.
 - Press **Submit** (**s**), or **Submit and rerun** when anything is marked Wrong. **Dismiss** throws
   the review away.
-- `/review-assumptions off` turns the check off for this session (and dismisses an open review), and
-  `on` turns it back on. With no argument it shows the current state.
-
-![The /review-assumptions command in the menu](../../docs/assets/screenshots/review-assumptions-command.png)
+- `/assumption-review off` turns the check off for this session (and dismisses an open review), and
+  `/assumption-review on` turns it back on. With no review waiting, `/assumption-review` says whether
+  the check is on.
 
 **Settings**
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `enabled` | `true` | Check every finished task. `/review-assumptions` changes it for one session only |
+| `enabled` | `true` | Check every finished task. `/assumption-review on` or `off` changes it for one session only |
 
 **Good to know**
 
@@ -54,7 +53,7 @@ Use it whenever silent guesses matter: scope, environment, file locations, defau
 - A newer task's review replaces one you have not submitted; a newer task with no assumptions
   clears it.
 - While a review is open, session-monitor lists the session as needing you.
-- Tests: `claude plugin test mods/assumption-review` (11 tests).
+- Tests: `claude plugin test mods/assumption-review` (13 tests).
 
 ## Install
 

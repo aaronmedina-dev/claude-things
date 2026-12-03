@@ -37,7 +37,7 @@ fails: a guard should refuse, not wave the command through.
 | --- | --- |
 | A pane beside the chat that stays open and updates | A pane drawn by a `ui.render` hook (session-monitor, history, idea-jar) |
 | A row above the prompt | A band (clawd-wave, system-monitor, the rizz-progress bar) |
-| A slash command answered at once, without a model call | A registered command and a `command.run` hook (`/idea`, `/sessions`) |
+| A slash command answered at once, without a model call | A registered command and a `command.run` hook (`/idea-jar`, `/session-monitor`) |
 | A check before a tool call runs | A `tool.call` hook that can refuse, rewrite or hold the call (commit-guard) |
 | A tool the model can call | A registered tool (the `progress` tool in rizz-progress) |
 | An instruction the model reads beside every prompt, and every agent's task | A `prompt.submit` hook that attaches context, and an `agent.spawn` hook that adds to the task (junior-mode) |

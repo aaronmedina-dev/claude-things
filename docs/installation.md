@@ -149,7 +149,7 @@ Start a new session, then:
 
 - `claude plugin list` shows each mod, as `<mod>@claude-things` (ways 1 and 2) or under
   "Session-only plugins" (way 3).
-- Type `/` at the prompt: the mod's command is in the menu, for example `/idea` or `/sessions`.
+- Type `/` at the prompt: the mod's command is in the menu, for example `/idea-jar` or `/session-monitor`.
 - clawd-wave and system-monitor draw above the prompt as soon as the session starts.
 
 ## Changing a mod's settings

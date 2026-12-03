@@ -137,10 +137,10 @@ async function addFromPane($: EngineInterface, text: string): Promise<void> {
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
-      name: 'idea',
+      name: 'idea-jar',
       description:
-        'Idea jar shared by all sessions. "/idea <title>" or "/idea <title> | <details>" adds an idea (timestamped); ' +
-        '"/idea" opens the jar: click an idea to see its details, then ✔ Done (d), ✎ Edit title/details (e), ' +
+        'Idea jar shared by all sessions. "/idea-jar <title>" or "/idea-jar <title> | <details>" adds an idea (timestamped); ' +
+        '"/idea-jar" opens the jar: click an idea to see its details, then ✔ Done (d), ✎ Edit title/details (e), ' +
         'move ↑/↓ (k/j), ▣ Archive (a) or ✗ Trash (t); ' +
         'bins Done/Archived/Trash can send ideas ↩ back to the list (b).',
       argumentHint: '[title | details]',
@@ -153,10 +153,10 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'idea' }, async ($, e) => {
+  on('command.run', { command: 'idea-jar' }, async ($, e) => {
     if (e.args.trim() !== '') {
       const count = await add($, e.args)
-      return { text: `✦ Into the jar (${count} brewing). Run /idea to see them.` }
+      return { text: `✦ Into the jar (${count} brewing). Run /idea-jar to see them.` }
     }
     await sync($)
     await showBin($, 'list')
@@ -361,7 +361,7 @@ export const register: Register = on => {
     }
 
     const emptyText: Record<Bin, string> = {
-      list: 'The jar is empty. Drop an idea in above, or use /idea <title> | <details>.',
+      list: 'The jar is empty. Drop an idea in above, or use /idea-jar <title> | <details>.',
       done: 'Nothing shipped yet. Tick an idea ✔ Done to see it here.',
       archived: 'No archived ideas.',
       trash: 'Trash is empty.',

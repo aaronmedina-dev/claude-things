@@ -1,6 +1,6 @@
 # session-monitor
 
-[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.7.1
+[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.8.0
 
 A master view of every Claude Code session running on this machine, grouped by git repository and
 worktree. It reads the session registry every 2 seconds and gives each live session a phase:
@@ -131,7 +131,7 @@ waiting.
 
 ## The Sessions pane
 
-Run `/sessions` to open it.
+Run `/session-monitor` to open it.
 
 ![Sessions pane with three repositories and one working session expanded](../../docs/assets/screenshots/session-monitor-pane.png)
 
@@ -244,7 +244,7 @@ surface draws the tab row when several are open.
   **Allow** (**a**) and **Deny** (**d**) when remote approve is on, or "answer it in the session's
   window" when it is off or bypassed; the card goes as soon as the request is answered anywhere. The
   preview's room is taken from the rows above it. A pending question points you to
-  `/sessions` or its terminal. A message that was not delivered stays in the box to try again.
+  `/session-monitor` or its terminal. A message that was not delivered stays in the box to try again.
 
 **Controls**
 
@@ -273,10 +273,10 @@ surface draws the tab row when several are open.
 
 **Good to know**
 
-- **Panes open full width.** `/sessions` and each transcript viewer ask to dock as wide as the
+- **Panes open full width.** `/session-monitor` and each transcript viewer ask to dock as wide as the
   terminal. In the fullscreen layout Claude Code gives the dock as much of that as its layout
   spares, and a width you dragged the dock to wins over the request. On the main screen (not fullscreen) a pane opens inline and already spans the full width.
-  The terminal's width is read when you run `/sessions`: after widening the terminal, run `/sessions`
+  The terminal's width is read when you run `/session-monitor`: after widening the terminal, run `/session-monitor`
   again and the pane, and each viewer you open after that, asks for the new width.
 - **Remote approve is one switch for every session**, once the `remoteApprove` setting is on. While it is on, every tool call that asks for
   permission writes its input to `~/.claude/session-monitor/requests/` so the pane can show it. Turn it off
@@ -354,7 +354,7 @@ Other ways to install, and how to remove a mod, are in the [installation guide](
 A quick way to see it working once it is installed. Open two or three Claude Code sessions and give one of them something to do. Then, in any of them, type:
 
 ```text
-/sessions
+/session-monitor
 ```
 
 You should see: the Sessions pane, with every running session grouped by repository and marked as needing you, working or done. Click the arrow beside a session for its folder and model, then **View transcript** to watch it live in a tab of its own.

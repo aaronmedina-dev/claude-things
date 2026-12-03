@@ -17,7 +17,7 @@
       "name": "assumption-review",
       "source": "./mods/assumption-review",
       "description": "After each task, lists the assumptions Claude made so you can tag them correct or wrong, correct the wrong ones, and have the task redone with your corrections",
-      "version": "0.1.1"
+      "version": "0.2.0"
     },
     {
       "name": "clawd-wave",
@@ -40,8 +40,8 @@
     {
       "name": "idea-jar",
       "source": "./mods/idea-jar",
-      "description": "A jar of ideas shared by every Claude Code session: /idea <text> adds one, /idea opens the list to tick done, archive, trash, edit and reorder",
-      "version": "0.1.1"
+      "description": "A jar of ideas shared by every Claude Code session: /idea-jar <text> adds one, /idea-jar opens the list to tick done, archive, trash, edit and reorder",
+      "version": "0.2.0"
     },
     {
       "name": "junior-mode",
@@ -53,7 +53,7 @@
       "name": "rizz-progress",
       "source": "./mods/rizz-progress",
       "description": "Progress bar above the prompt from the session's todos, tasks, workflows and agents, plus a /rizz-progress panel of every agent with model, context, cost and time",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "name": "runbook-progress",
@@ -65,7 +65,7 @@
       "name": "session-monitor",
       "source": "./mods/session-monitor",
       "description": "Side pane tracking every running Claude Code session on this machine, grouped by repository and git worktree: who needs you, who is working, who is done, on which model, with the account's rate limits in its footer, and a live transcript tab per session with a box to message it",
-      "version": "0.7.1"
+      "version": "0.8.0"
     },
     {
       "name": "system-monitor",

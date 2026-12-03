@@ -6,12 +6,14 @@ import {
   checkSubmit,
   correctionPrompt,
   hiddenNotice,
+  idleReply,
   openReply,
   parseAssumptions,
-  parseToggle,
+  parseCommand,
   reviewPrompt,
   submitSummary,
   toAssumptions,
+  USAGE,
 } from './lib'
 
 const PANE = 'assumptions'
@@ -72,7 +74,7 @@ async function collect($: EngineInterface, turnId: string, answer: string): Prom
     await flagAttention($, texts.length)
     const opened = await $.ui.open({ id: PANE, title: TITLE })
     if (!opened.isPlaced) {
-      $.ui.toast(`${texts.length} assumption${texts.length === 1 ? '' : 's'} to review: run /assumptions`)
+      $.ui.toast(`${texts.length} assumption${texts.length === 1 ? '' : 's'} to review: run /assumption-review`)
       return
     }
     $.clock.after(DRAW_WAIT_MS, () => void tellIfHidden($, turnId))
@@ -89,7 +91,7 @@ async function tellIfHidden($: EngineInterface, turnId: string): Promise<void> {
   $.ui.toast(hiddenNotice(current.items.length), { timeoutMs: HIDDEN_TOAST_MS })
 }
 
-// Whether the pane got the keyboard /assumptions asked for. A command just entered leaves the prompt free to hand it
+// Whether the pane got the keyboard /assumption-review asked for. A command just entered leaves the prompt free to hand it
 // over, and the surface gives it only to a pane it raised: the one answer of the engine's that is false for a pane
 // under its diff panel.
 async function hasKeyboard($: EngineInterface): Promise<boolean> {
@@ -158,16 +160,11 @@ export const register: Register = (on, options) => {
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
-      name: 'assumptions',
+      name: 'assumption-review',
       description:
         'Review the assumptions from the last task: tag each Correct or Wrong, type a correction for wrong ones, ' +
-        'then Submit to have the task redone with your corrections. Opens by itself after each task.',
-    })
-
-    await $.command.register({
-      name: 'review-assumptions',
-      description:
-        'Turn the assumption review after each task on or off for this session (on by default). No argument shows the current state.',
+        'then Submit to have the task redone with your corrections. Opens by itself after each task. ' +
+        '"on" or "off" turns the check after each task on or off for this session (on by default).',
       argumentHint: '[on|off]',
       immediate: true,
     })
@@ -181,26 +178,23 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  on('command.run', { command: 'review-assumptions' }, async ($, e) => {
-    const toggle = parseToggle(e.args)
-    if (toggle.kind === 'usage') return { text: 'Usage: /review-assumptions [on|off]' }
-    if (toggle.kind === 'status') {
-      return { text: `Assumption review is ${(await isEnabledNow($, isEnabledByDefault)) ? 'on' : 'off'} for this session.` }
-    }
-    await update($, isEnabledHere, () => toggle.isEnabled)
-    if (!toggle.isEnabled) await dismiss($)
+  on('command.run', { command: 'assumption-review' }, async ($, e) => {
+    const request = parseCommand(e.args)
+    if (request.kind === 'usage') return { text: USAGE }
+    if (request.kind === 'set') {
+      await update($, isEnabledHere, () => request.isEnabled)
+      if (!request.isEnabled) await dismiss($)
 
-    return {
-      text: toggle.isEnabled
-        ? 'Assumption review is on: finished tasks will be checked for assumptions.'
-        : 'Assumption review is off for this session. Turn it back on with /review-assumptions on.',
+      return {
+        text: request.isEnabled
+          ? 'Assumption review is on: finished tasks will be checked for assumptions.'
+          : 'Assumption review is off for this session. Turn it back on with /assumption-review on.',
+      }
     }
-  })
 
-  on('command.run', { command: 'assumptions' }, async ($, e) => {
     const current = await read($, review)
     if (current === null) {
-      return { text: (await read($, isChecking)) ? 'Still checking the last task for assumptions.' : 'No assumptions to review.' }
+      return { text: idleReply(await read($, isChecking), await isEnabledNow($, isEnabledByDefault)) }
     }
     await $.ui.open({ id: PANE, title: TITLE, focus: true })
     // Asked only in the fullscreen layout, the one with a dock for the diff panel to hold.

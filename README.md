@@ -29,11 +29,11 @@ The longer version, with classic hooks in the comparison and how to choose betwe
 
 | Mod | What it gives you | Command | Opens by itself? |
 | --- | --- | --- | --- |
-| [session-monitor](mods/session-monitor/README.md) | Every running session on this machine, by repository and worktree: who needs you, who is working, who is done, with a live transcript tab for each | `/sessions` | Status row always; pane only if `openOnStart` |
+| [session-monitor](mods/session-monitor/README.md) | Every running session on this machine, by repository and worktree: who needs you, who is working, who is done, with a live transcript tab for each | `/session-monitor` | Status row always; pane only if `openOnStart` |
 | [history](mods/history/README.md) | Searchable list of past sessions, inside their transcripts too, with a ready resume command | `/history [words]` | No |
-| [assumption-review](mods/assumption-review/README.md) | After each task, the assumptions Claude made, for you to confirm or correct | `/assumptions`, `/review-assumptions [on\|off]` | Yes, after a task with assumptions |
+| [assumption-review](mods/assumption-review/README.md) | After each task, the assumptions Claude made, for you to confirm or correct | `/assumption-review [on\|off]` | Yes, after a task with assumptions |
 | [commit-guard](mods/commit-guard/README.md) | Holds Claude's commits and PRs that contain secrets, personal info, config files, AI traces or needless length, and opens every PR as a draft | none | Yes, when something is flagged |
-| [idea-jar](mods/idea-jar/README.md) | One list of ideas shared by every session | `/idea [title \| details]` | No |
+| [idea-jar](mods/idea-jar/README.md) | One list of ideas shared by every session | `/idea-jar [title \| details]` | No |
 | [approval-stats](mods/approval-stats/README.md) | How many permission prompts you answer by hand, and how long they wait on you | `/approval-stats [show\|hide\|demo]` | Only if `openOnStart` |
 | [system-monitor](mods/system-monitor/README.md) | CPU, memory and internet connection above the prompt | `/system-monitor [on\|off]` | Yes, at session start |
 | [clawd-wave](mods/clawd-wave/README.md) | An animated Clawd above the prompt | `/clawd-wave [on\|off]` | Yes, at session start |

@@ -351,3 +351,35 @@ for (const surface of SURFACES) {
     expect(pane).toContain('police')
   })
 }
+
+// The main row's crab alone: it walks (the `run` class) while the main session's own turn is running.
+test('the maestro walks while the main session works with no agent running, and rests when the turn ends', async ($, on) => {
+  engine(on)
+  on('turn.start', (_$, e) => ({ turnId: e.turnId }) as never)
+  const maestro = async () => {
+    const ui = await $.ui.mount({ ...PANE, surface: 'desktop' } as never)
+    const sources = (await ui.findAll({ type: 'Svg' })).map(el => String(el.props.source))
+    await ui.unmount()
+    return sources.find(source => source.includes('c-maestro')) ?? ''
+  }
+  const startTurn = (more: Record<string, unknown> = {}) => ($.turn.start as (e: unknown) => Promise<unknown>)({ text: 'go', turnId: 't', ...more })
+  const completeMain = (reason: string) =>
+    ($.turn.complete as (e: unknown) => Promise<unknown>)({ reason, answer: '', durationMs: 1, isAborted: reason === 'aborted', turnId: 't' })
+
+  expect(await maestro()).toContain('c-maestro"')
+  await startTurn()
+  expect(await maestro()).toContain('c-maestro run"')
+  await completeMain('answer')
+  expect(await maestro()).toContain('c-maestro"')
+
+  // A stopped turn ends it too, and a subagent's turn starting is not the main session working.
+  await startTurn()
+  await completeMain('aborted')
+  expect(await maestro()).toContain('c-maestro"')
+  await startTurn({ agentId: 'a-1' })
+  expect(await maestro()).toContain('c-maestro"')
+
+  // An agent at work keeps the maestro moving after the main turn has ended.
+  await spawn($, 'Survey the code', 'Explore')
+  expect(await maestro()).toContain('c-maestro run"')
+})
