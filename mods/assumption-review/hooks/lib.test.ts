@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { checkSubmit, correctionPrompt, parseAssumptions, parseToggle, reviewPrompt, submitSummary, toAssumptions } from './lib'
+import { checkSubmit, correctionPrompt, idleReply, parseAssumptions, parseCommand, reviewPrompt, submitSummary, toAssumptions } from './lib'
 
 describe('assumption-review', () => {
   test('reads the JSON list out of the reply, dropping blanks, duplicates and non-strings', async () => {
@@ -29,11 +29,18 @@ describe('assumption-review', () => {
     expect(checkSubmit([tagged[0]!, { ...tagged[1]!, correction: 'Use B2' }])).toEqual({ isReady: true })
   })
 
-  test('reads /review-assumptions arguments', async () => {
-    expect(parseToggle('')).toEqual({ kind: 'status' })
-    expect(parseToggle(' ON ')).toEqual({ kind: 'set', isEnabled: true })
-    expect(parseToggle('off')).toEqual({ kind: 'set', isEnabled: false })
-    expect(parseToggle('maybe')).toEqual({ kind: 'usage' })
+  test('reads /assumption-review arguments', async () => {
+    expect(parseCommand('')).toEqual({ kind: 'open' })
+    expect(parseCommand(' ON ')).toEqual({ kind: 'set', isEnabled: true })
+    expect(parseCommand('off')).toEqual({ kind: 'set', isEnabled: false })
+    expect(parseCommand('maybe')).toEqual({ kind: 'usage' })
+  })
+
+  test('with no review to open, says why and whether the check is on', async () => {
+    expect(idleReply(false, true)).toBe('No assumptions to review. Assumption review is on for this session.')
+    expect(idleReply(true, true)).toBe('Still checking the last task for assumptions.')
+    expect(idleReply(false, false)).toContain('off for this session: /assumption-review on turns it on')
+    expect(idleReply(true, false)).toContain('off for this session')
   })
 
   test('builds the rerun prompt only when something was wrong', async () => {

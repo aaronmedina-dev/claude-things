@@ -75,9 +75,9 @@ function coveredEngine(on: On) {
 }
 
 const finish = ($: Engine, turnId: string) => $.turn.complete({ reason: 'answer', isAborted: false, answer: 'Done.', turnId } as never)
-const typed = ($: Engine) => $.command.run({ command: 'assumptions', args: '', presentation: { isFullscreen: true, columns: 150 } } as never)
+const typed = ($: Engine) => $.command.run({ command: 'assumption-review', args: '', presentation: { isFullscreen: true, columns: 150 } } as never)
 
-test('a review the surface never draws is announced, and /assumptions does not claim it is up', async ($, on) => {
+test('a review the surface never draws is announced, and /assumption-review does not claim it is up', async ($, on) => {
   const { clock, state } = coveredEngine(on)
   await finish($, 'covered')
   await clock.advance(10)
@@ -109,4 +109,29 @@ test('a review the surface draws in time is not announced', async ($, on) => {
   await ui.unmount()
   await clock.advance(2000)
   expect(state.toasts).toEqual([])
+})
+
+// The one command does both jobs: no argument opens the review, "on" and "off" switch the check for the session.
+test('/assumption-review off drops the review and stops the check, and on brings the check back', async ($, on) => {
+  const { clock } = coveredEngine(on)
+  on('ui.close', () => ({ value: undefined }) as never)
+  const run = (args: string) => $.command.run({ command: 'assumption-review', args, presentation: { isFullscreen: false, columns: 150 } } as never)
+
+  expect((await run('')).text).toBe('No assumptions to review. Assumption review is on for this session.')
+  expect((await run('maybe')).text).toBe('Usage: /assumption-review [on|off]')
+
+  await finish($, 'first')
+  await clock.advance(10)
+  expect((await run('')).text).toBe('2 assumptions to review.')
+
+  expect((await run('off')).text).toBe('Assumption review is off for this session. Turn it back on with /assumption-review on.')
+  expect((await run('')).text).toBe('No assumptions to review. Assumption review is off for this session: /assumption-review on turns it on.')
+  await finish($, 'while-off')
+  await clock.advance(10)
+  expect((await run('')).text).toContain('off for this session')
+
+  expect((await run(' ON ')).text).toBe('Assumption review is on: finished tasks will be checked for assumptions.')
+  await finish($, 'back-on')
+  await clock.advance(10)
+  expect((await run('')).text).toBe('2 assumptions to review.')
 })

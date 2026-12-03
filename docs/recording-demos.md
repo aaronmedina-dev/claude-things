@@ -49,10 +49,10 @@ Let it run 15 seconds or so: it walks, hops, slides and teleports by itself.
 
 | Type | You should see |
 | --- | --- |
-| `/idea Dark mode for the dashboard \| Follow the system setting, remember the choice per user.` | "Into the jar" |
-| `/idea Retry failed webhook deliveries \| Back off exponentially, give up after five tries.` | "Into the jar" |
-| `/idea Add a changelog page` | "Into the jar" |
-| `/idea` | The Idea jar pane with the three ideas |
+| `/idea-jar Dark mode for the dashboard \| Follow the system setting, remember the choice per user.` | "Into the jar" |
+| `/idea-jar Retry failed webhook deliveries \| Back off exponentially, give up after five tries.` | "Into the jar" |
+| `/idea-jar Add a changelog page` | "Into the jar" |
+| `/idea-jar` | The Idea jar pane with the three ideas |
 | Click the second idea, then **Done** | It moves out of the list and the bar shows progress |
 | Click the **Done** tab | The finished idea |
 
@@ -98,7 +98,7 @@ Have two or three sessions open first, ideally one of them busy.
 | Type | You should see |
 | --- | --- |
 | (nothing) | The status row above the prompt: need you, working, done |
-| `/sessions` | The Sessions pane, sessions grouped by repository |
+| `/session-monitor` | The Sessions pane, sessions grouped by repository |
 | Click the arrow beside a session | Its folder, model, **View transcript** and a message box |
 | Click **View transcript** | That session's live transcript in its own tab |
 

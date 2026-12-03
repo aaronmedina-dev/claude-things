@@ -1,6 +1,6 @@
 {
   "name": "session-monitor",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Side pane tracking every running Claude Code session on this machine, grouped by repository and git worktree: who needs you, who is working, who is done, on which model, with the account's rate limits in its footer, and a live transcript tab per session with a box to message it",
   "author": {
     "name": "Aaron Medina",
@@ -20,7 +20,7 @@
     "openOnStart": {
       "type": "boolean",
       "title": "Open at session start",
-      "description": "Open the Sessions pane when a session starts; off, it opens only when you run /sessions (the status row above the prompt shows either way)",
+      "description": "Open the Sessions pane when a session starts; off, it opens only when you run /session-monitor (the status row above the prompt shows either way)",
       "default": false
     },
     "showPorts": {

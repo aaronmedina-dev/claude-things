@@ -1,6 +1,6 @@
 # rizz-progress
 
-[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.1
+[All mods](../../README.md#the-mods) · [Install](../../docs/installation.md) · Version 0.1.2
 
 A progress bar above the prompt, and a Progress panel listing the plan, the main session and every
 agent. Use it to see how far a multi-step task has got, which agents are working on what, and what the
@@ -145,7 +145,7 @@ set to `notify`, each also goes to your notification channel (iTerm2, kitty, Gho
   as plain text in a reply is not a plan to the mod.
 - Plans, agents and figures live in memory and reset with the session. Only the `/rizz-progress
   on|off` setting is kept, in the mod's store on this machine.
-- Tests: `claude plugin test mods/rizz-progress` (113 tests).
+- Tests: `claude plugin test mods/rizz-progress` (114 tests).
 
 ## Install
 

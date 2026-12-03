@@ -206,7 +206,7 @@ const VSCODE_RAISE = [
 // VIEWER_BUDGET characters of text.
 const VIEWER_PREFIX = 'sv-'
 // Panes ask to dock as wide as the terminal; the engine gives what the layout spares, and a width the
-// person dragged the dock to wins. Until /sessions has measured the terminal, this.
+// person dragged the dock to wins. Until /session-monitor has measured the terminal, this.
 const FALLBACK_COLUMNS = 400
 const VIEWER_INITIAL_BYTES = 524_288
 const VIEWER_BUDGET = 60_000
@@ -256,7 +256,7 @@ let workingCount = 0
 let isPaneShown = false
 let tickCount = 0
 
-// The terminal's width as /sessions last measured it. No drawing measures it: a viewport's columns are
+// The terminal's width as /session-monitor last measured it. No drawing measures it: a viewport's columns are
 // the conversation's, the 24 a full-width dock leaves it, and a viewer asking for those opened that narrow.
 let terminalColumns: number | undefined
 
@@ -1435,7 +1435,7 @@ export const register: Register = (on, options) => {
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
-      name: 'sessions',
+      name: 'session-monitor',
       description:
         'Master view of every running Claude session, grouped by repository and git worktree, each with its ' +
         'model and status (needs you / working / done). ' +
@@ -1487,7 +1487,7 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  on('command.run', { command: 'sessions' }, async ($, e) => {
+  on('command.run', { command: 'session-monitor' }, async ($, e) => {
     terminalColumns = e.presentation.columns
     await poll($)
     const opened = await $.ui.open({ id: PANE, title: TITLE, focus: true, columns: fullWidth() })
@@ -2447,7 +2447,7 @@ export const register: Register = (on, options) => {
           </Box>
         )}
         {request?.questions !== undefined && (
-          <Text color="yellow" wrap="wrap">{`needs you: ${request.summary} (answer it in /sessions or its terminal)`}</Text>
+          <Text color="yellow" wrap="wrap">{`needs you: ${request.summary} (answer it in /session-monitor or its terminal)`}</Text>
         )}
         {request === undefined && header?.phase === 'waiting' && fitted !== undefined &&
           pendingView({ Box, Text, Code }, fitted, 'its terminal', 'viewer-pending')}

@@ -59,6 +59,7 @@ const usage = atom({ plugin: 'rizz-progress', key: 'usage' } as const, { rateLim
 const panel = atom({ plugin: 'rizz-progress', key: 'panel' } as const, { isDoneCollapsed: false, autoOpenedFor: '', dismissedFor: '', isViewRefused: false })
 const sessionStartedAt = atom({ plugin: 'rizz-progress', key: 'sessionStartedAt' } as const, 0)
 const now = atom({ plugin: 'rizz-progress', key: 'now' } as const, 0)
+const isMainWorking = atom({ plugin: 'rizz-progress', key: 'isMainWorking' } as const, false)
 
 export const PROGRESS_TOOL = 'mcp__rizz-progress__progress'
 export const STEP_TOOL = 'mcp__rizz-progress__step'
@@ -222,6 +223,8 @@ export const register: Register = (on, options) => {
     // A reload runs session.start again with the session's state kept: only a new session opens the panel.
     const isNewSession = (await read($, sessionStartedAt)) === 0
     await update($, sessionStartedAt, prev => prev || at)
+    // A session that ended mid-turn never heard that turn complete: no turn is running as one starts.
+    await update($, isMainWorking, () => false)
     // An organization's MCP policy can refuse a plugin's tools. The bar and panel still follow todos, tasks,
     // workflows and agents without them, so a refusal must not stop the command and the clock below.
     const tryRegister = (spec: Parameters<EngineInterface['tool']['register']>[0]) =>
@@ -411,6 +414,12 @@ export const register: Register = (on, options) => {
     return started
   })
 
+  // The main loop's own turn, start to end: the panel's maestro works for as long as it runs.
+  on('turn.start', async ($, e, next) => {
+    if (e.agentId === undefined) await update($, isMainWorking, () => true)
+    return next(e)
+  })
+
   // Each model request of a subagent: its live context, tokens and estimated cost.
   on('turn.step', async function* ($, e, next) {
     const result = yield* next(e)
@@ -451,6 +460,9 @@ export const register: Register = (on, options) => {
       if (failed) await alert($, agentFailText(failed))
       await update($, now, () => at)
       await refreshWorkflow($, at)
+    } else {
+      // However the main turn ended (answered, stopped, failed), it is no longer running.
+      await update($, isMainWorking, () => false)
     }
     return next(e)
   })
@@ -596,6 +608,7 @@ export const register: Register = (on, options) => {
     const p = activePlan(await read($, plans))
     const u = await read($, usage)
     const pnl = await read($, panel)
+    const isMainTurn = await read($, isMainWorking)
     const at = Math.max(await read($, now), await $.clock.now())
     const startedAt = p?.startedAt ?? ((await read($, sessionStartedAt)) || at)
 
@@ -660,8 +673,8 @@ export const register: Register = (on, options) => {
       status: 'none',
       ratio: (u.contextPercent ?? 0) / 100,
       isStepBar: false,
-      // The maestro conducts while any of its agents work.
-      isLive: live.length > 0,
+      // The maestro moves while the main session's own turn runs, and while any of its agents work.
+      isLive: isMainTurn || live.length > 0,
       isDim: false,
       isFailed: false,
       depth: 0,

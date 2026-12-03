@@ -46,11 +46,15 @@ export function toAssumptions(turnId: string, texts: readonly string[]): Assumpt
   return texts.map((text, index) => ({ id: `${turnId}-${index}`, text, verdict: 'unset', correction: '', isEditing: false, editRound: 0 }))
 }
 
-export type ToggleCommand = { kind: 'set'; isEnabled: boolean } | { kind: 'status' } | { kind: 'usage' }
+// What the person asked of /assumption-review: nothing (open the review), on or off (the check after each
+// task, for this session), or something else, answered with the usage line.
+export type ReviewCommand = { kind: 'set'; isEnabled: boolean } | { kind: 'open' } | { kind: 'usage' }
 
-export function parseToggle(args: string): ToggleCommand {
+export const USAGE = 'Usage: /assumption-review [on|off]'
+
+export function parseCommand(args: string): ReviewCommand {
   const word = args.trim().toLowerCase()
-  if (word === '') return { kind: 'status' }
+  if (word === '') return { kind: 'open' }
   if (word === 'on') return { kind: 'set', isEnabled: true }
   if (word === 'off') return { kind: 'set', isEnabled: false }
   return { kind: 'usage' }
@@ -111,7 +115,14 @@ export function hiddenNotice(count: number): string {
   return `${countOf(count)} to review, but not on screen. If the "files changed" panel is in the way, run /diff.`
 }
 
-// The /assumptions reply: it says the review is up only when the pane came to the front.
+// The /assumption-review reply when there is no review to open: why not, and whether the check is on.
+export function idleReply(isChecking: boolean, isEnabled: boolean): string {
+  if (!isEnabled) return 'No assumptions to review. Assumption review is off for this session: /assumption-review on turns it on.'
+  if (isChecking) return 'Still checking the last task for assumptions.'
+  return 'No assumptions to review. Assumption review is on for this session.'
+}
+
+// The /assumption-review reply when it opens a review: it says the review is up only when the pane came to the front.
 export function openReply(count: number, isInFront: boolean): string {
   if (isInFront) return `${countOf(count)} to review.`
   const uncover = 'If the "files changed" panel is in the way, /diff or its ✕ closes it.'
